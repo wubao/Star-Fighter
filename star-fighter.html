@@ -1,0 +1,4034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Fighter - 16-bit Side Scroller v0.6.1</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            touch-action: none;
+            }
+
+        /* Top navigation bar for HUD */
+        #navBar {
+            width: 800px;
+            height: 60px;
+            background: linear-gradient(135deg, #1a1a1a, #333);
+            border: 2px solid #555;
+            border-bottom: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            color: white;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+		
+		/* Splash Screen Styles */
+		#splashScreen {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100vw;
+			height: 100vh;
+			background: linear-gradient(45deg, #001122, #003366, #001122);
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			z-index: 1000;
+			animation: starField 3s ease-in-out infinite alternate;
+		}
+
+		@keyframes starField {
+			0% { background: linear-gradient(45deg, #001122, #003366, #001122); }
+			100% { background: linear-gradient(45deg, #003366, #001122, #003366); }
+		}
+
+		.title-ascii {
+			font-family: 'Courier New', monospace;
+			font-size: 24px;
+			color: #ffeb3b;
+			text-align: center;
+			line-height: 1.2;
+			text-shadow: 2px 2px 0px #ff6b35, 4px 4px 0px #000;
+			margin-bottom: 40px;
+			animation: titleGlow 2s ease-in-out infinite alternate;
+		}
+
+		@keyframes titleGlow {
+			0% { text-shadow: 2px 2px 0px #ff6b35, 4px 4px 0px #000; }
+			100% { text-shadow: 2px 2px 0px #00ff88, 4px 4px 0px #000, 0 0 20px #ffeb3b; }
+		}
+
+		#startButton {
+			background: linear-gradient(45deg, #ff6b35, #ffeb3b);
+			border: 3px solid #fff;
+			border-radius: 15px;
+			padding: 15px 30px;
+			font-family: 'Courier New', monospace;
+			font-size: 18px;
+			font-weight: bold;
+			color: #000;
+			cursor: pointer;
+			animation: buttonPulse 1.5s ease-in-out infinite alternate;
+			user-select: none;
+		}
+
+		@keyframes buttonPulse {
+			0% { transform: scale(1); box-shadow: 0 0 10px #ff6b35; }
+			100% { transform: scale(1.05); box-shadow: 0 0 20px #ffeb3b; }
+		}
+
+		#startButton:hover {
+			background: linear-gradient(45deg, #ffeb3b, #00ff88);
+			transform: scale(1.1);
+		}
+
+		/* Game Complete Screen */
+		#gameCompleteScreen {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100vw;
+			height: 100vh;
+			background: linear-gradient(135deg, #000428, #004e92);
+			display: none;
+			z-index: 1000;
+			overflow: hidden;
+		}
+
+		.complete-content {
+			display: flex;
+			height: 100vh;
+			align-items: center;
+			justify-content: space-between;
+			padding: 0 50px;
+		}
+
+		.complete-left {
+			flex: 1;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+
+		.complete-center {
+			flex: 2;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+		}
+
+		.complete-right {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 20px;
+		}
+
+		.you-win-ascii {
+			font-family: 'Courier New', monospace;
+			font-size: 36px;
+			color: #ffeb3b;
+			text-shadow: 3px 3px 0px #ff6b35, 6px 6px 0px #000;
+			margin-bottom: 30px;
+			animation: winTextGlow 2s ease-in-out infinite alternate;
+		}
+
+		@keyframes winTextGlow {
+			0% { color: #ffeb3b; }
+			100% { color: #00ff88; text-shadow: 3px 3px 0px #ff6b35, 6px 6px 0px #000, 0 0 30px #ffeb3b; }
+		}
+
+		.credits-scroll {
+			height: 200px;
+			overflow: hidden;
+			color: #fff;
+			font-size: 16px;
+			line-height: 1.8;
+		}
+
+		.credits-content {
+			animation: scrollUp 15s linear infinite;
+			padding-top: 200px;
+		}
+
+		@keyframes scrollUp {
+			0% { transform: translateY(200px); }
+			100% { transform: translateY(-300px); }
+		}
+
+		.player-sprite-large {
+			width: 120px;
+			height: 90px;
+			image-rendering: pixelated;
+		}
+
+		.player-sprite-small {
+			width: 40px;
+			height: 30px;
+			image-rendering: pixelated;
+			margin: 10px 0;
+		}
+
+		/* Hidden class */
+		.hidden {
+			display: none !important;
+		}		
+        
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        
+        .nav-left {
+            align-items: flex-start;
+        }
+        
+        .nav-center {
+            align-items: center;
+        }
+        
+        .nav-right {
+            align-items: flex-end;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+        
+        .power-indicator {
+            font-size: 12px;
+            margin-top: 2px;
+        }
+        
+        .blue-power {
+            color: #00b4ff;
+        }
+        
+        .green-power {
+            color: #00ff88;
+        }
+        
+        .status-effect {
+            color: #ff6b35;
+            font-size: 12px;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        #gameContainer {
+            position: relative;
+        }
+        
+        canvas {
+            border: 2px solid #333;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+        
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            font-size: 10px;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.8);
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            box-sizing: border-box;
+            transition: opacity 0.3s ease;
+        }
+        
+        #hud.hidden {
+            opacity: 0;
+        }
+        
+        /* Controls info below canvas */
+        #controlsInfo {
+            width: 800px;
+            background: #1a1a1a;
+            color: #ccc;
+            text-align: center;
+            padding: 10px;
+            border: 2px solid #333;
+            border-top: none;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        /* Touch Controls */
+        .touch-control {
+            position: absolute;
+            opacity: 0.7;
+            user-select: none;
+            touch-action: none;
+            z-index: 5;
+        }
+        
+        #virtualJoystick {
+            bottom: 20px;
+            left: 20px;
+            width: 80px;
+            height: 80px;
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            background: rgba(0,0,0,0.3);
+        }
+        
+        #joystickKnob {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.8);
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s ease;
+        }
+        
+        #fireButton {
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            background: rgba(255,100,100,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        #fireButton.active {
+            background: rgba(255,100,100,0.8);
+        }
+        
+        #slowButton {
+            bottom: 20px;
+            right: 100px;
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            background: rgba(100,100,255,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 10px;
+        }
+        
+        #slowButton.active {
+            background: rgba(100,100,255,0.8);
+        }
+        
+        #barrelRollButton {
+            bottom: 20px;
+            right: 160px;
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            background: rgba(100,255,100,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 10px;
+        }
+        
+        .touch-control:active {
+            opacity: 1;
+        }
+        
+        /* Hide touch controls on desktop */
+        @media (hover: hover) and (pointer: fine) {
+            .touch-control {
+                display: none;
+            }
+        }
+		
+		</style>
+		<script>
+    
+        // Reset game
+        function resetGame() {
+			switch(currentLevel) {
+				case 1: initLevel(); break;
+				case 2: initLevel2(); break;
+				case 3: initLevel3(); break;
+				case 4: initLevel4(); break;
+				case 5: initLevel5(); break;
+				default: initLevel(); break;
+			}		
+            gameState = 'playing';
+            score = 0;
+            stars = 0;
+            levelProgress = 0;
+            player.lives = 5;
+            player.invulnerable = true;
+            player.invulnerableTime = 180;
+            player.x = canvas.width * 0.125;
+            player.y = canvas.height / 2;
+            player.bullets = [];
+            player.barrelRolling = false;
+            player.barrelRollTime = 0;
+            player.slowMode = false;
+            player.slowModeTimer = 0;
+            player.slowModeActive = false;
+            player.canSlowDown = true;
+            player.superPowerActive = false;
+            player.superPowerType = '';
+            player.superPowerTime = 0;
+            player.laserBeamActive = false;
+            player.laserBeamTime = 0;
+            player.bluePowerLevel = 0;
+            player.greenPowerLevel = 0;
+            player.fireRate = 200;
+            enemies = [];
+            walls = [];
+            collectibles = [];
+            enemyBullets = [];
+            particles = [];
+            starAnimations = [];
+            boss = null;
+            bossActive = false;
+			
+			// Add to resetGame function
+			gameStats.gamesPlayed++;
+			GameDB.save(gameStats);			
+            
+            // Reset touch controls
+            touches.firing = false;
+            touches.slowMode = false;
+            touches.barrelRoll = false;
+            if (isTouchDevice) {
+                fireButton.classList.remove('active');
+                slowButton.classList.remove('active');
+            }
+            
+            initLevel();
+            updateNavBar();
+			playLevelMusic(currentLevel);
+        }
+    </script>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splashScreen">
+    <div class="title-ascii">
+        ███████ ██   ██ ██    ██   ███████ ██  ██████  ██   ██ ████████ ███████ ██████<br>
+        ██      ██  ██   ██  ██    ██      ██ ██       ██   ██    ██    ██      ██   ██<br>
+        ███████ █████     ████     █████   ██ ██   ███ ███████    ██    █████   ██████<br>
+             ██ ██  ██     ██      ██      ██ ██    ██ ██   ██    ██    ██      ██   ██<br>
+        ███████ ██   ██    ██      ██      ██  ██████  ██   ██    ██    ███████ ██   ██
+    </div>
+    <button id="startButton">PRESS SPACE TO PLAY</button>
+</div>
+
+<!-- Game Complete Screen -->
+<div id="gameCompleteScreen">
+    <div class="complete-content">
+        <div class="complete-left">
+            <canvas id="playerSpriteLarge" class="player-sprite-large"></canvas>
+        </div>
+        <div class="complete-center">
+            <div class="you-win-ascii">
+                ██╗   ██╗ ██████╗ ██╗   ██╗    ██╗    ██╗██╗███╗   ██╗<br>
+                ╚██╗ ██╔╝██╔═══██╗██║   ██║    ██║    ██║██║████╗  ██║<br>
+                 ╚████╔╝ ██║   ██║██║   ██║    ██║ █╗ ██║██║██╔██╗ ██║<br>
+                  ╚██╔╝  ██║   ██║██║   ██║    ██║███╗██║██║██║╚██╗██║<br>
+                   ██║   ╚██████╔╝╚██████╔╝    ╚███╔███╔╝██║██║ ╚████║<br>
+                   ╚═╝    ╚═════╝  ╚═════╝      ╚══╝╚══╝ ╚═╝╚═╝  ╚═══╝
+            </div>
+            <div class="credits-scroll">
+                <div class="credits-content">
+                    <div>🎮 SKY FIGHTER 🎮</div>
+                    <div>&nbsp;</div>
+                    <div>Coded by</div>
+                    <div><strong>Toni Eleninovski</strong></div>
+                    <div>&nbsp;</div>
+                    <div>Music by</div>
+                    <div><strong>Suno AI</strong></div>
+                    <div>&nbsp;</div>
+                    <div>Developed with</div>
+                    <div><strong>Claude AI & ChatGPT</strong></div>
+                    <div>&nbsp;</div>
+                    <div>Images supplied by</div>
+                    <div><strong>ChatGPT</strong></div>
+                    <div>&nbsp;</div>
+                    <div>Thank you for playing!</div>
+                    <div>&nbsp;</div>
+                    <div>Press R to play again</div>
+                </div>
+            </div>
+        </div>
+        <div class="complete-right">
+            <canvas id="playerSprite1" class="player-sprite-small"></canvas>
+            <canvas id="playerSprite2" class="player-sprite-small"></canvas>
+            <canvas id="playerSprite3" class="player-sprite-small"></canvas>
+        </div>
+    </div>
+</div>
+    <!-- Top Navigation Bar -->
+    <div id="navBar">
+        <div class="nav-section nav-left">
+            <div>Score: <span class="stat-value" id="scoreValue">0</span></div>
+            <div>Lives: <span class="stat-value" id="livesValue">❤️❤️❤️❤️❤️</span></div>
+        </div>
+        <div class="nav-section nav-center">
+            <div>⭐ <span class="stat-value" id="starsValue">0</span></div>
+            <div>Progress: <span class="stat-value" id="progressValue">0%</span></div>
+            <div id="statusEffects"></div>
+        </div>
+        <div class="nav-section nav-right">
+            <div id="powerUps"></div>
+            <div id="superPowerInfo"></div>
+            <div style="font-size: 10px; color: #888;">C/Enter: Toggle HUD</div>
+        </div>
+    </div>
+
+    <div id="gameContainer">
+        <div id="hud"></div>
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- Touch Controls -->
+        <div id="virtualJoystick" class="touch-control">
+            <div id="joystickKnob"></div>
+        </div>
+        <div id="fireButton" class="touch-control">FIRE</div>
+        <div id="slowButton" class="touch-control">SLOW</div>
+        <div id="barrelRollButton" class="touch-control">ROLL</div>
+    </div>
+
+            <!-- Controls Information -->
+    <div id="controlsInfo">
+        <div><strong>Arrow Keys:</strong> Movement + Space: Shoot | <strong>WASD:</strong> W/A/S/D Movement + J/X/Ctrl: Shoot | <strong>Numpad:</strong> 8-Directional + 5: Shoot</div>
+        <div><strong>Numpad Layout:</strong> 7=↖ 8=↑ 9=↗ | 4=← 5=🔥 6=→ | 1=↙ 2=↓ 3=↘ (True diagonals: 7=slow+up, 9=super+up, etc.)</div>
+        <div><strong>Advanced:</strong> Z+Direction: Barrel Roll | C/Enter: Toggle HUD | M: Toggle Sound | N: Toggle Music | R: Restart</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const hud = document.getElementById('hud');
+        
+		
+		// Image loading system for external sprite file
+		let playerSpriteImage = null;
+		let imagesLoaded = false;
+		// Enemy sprite images
+		let basicFighterImage = null;
+		let zigzagFighterImage = null;
+		let stationaryFighterImage = null;
+		let tankFighterImage = null;
+		let ufoFighterImage = null;
+		let wallImage = null;
+		let enemyImagesLoaded = 0;
+		const totalEnemyImages = 6;
+		
+		// Sound system
+		let soundsEnabled = true;
+		let masterVolume = 0.3; // 30% volume by default
+		let sounds = {};
+		let soundsLoaded = 0;
+		const totalSounds = 5;
+
+		// Sound file definitions
+		const soundFiles = {
+			playerShoot: { src: 'sounds/player-shoot.wav', volume: 0.4 },
+			enemyShoot: { src: 'sounds/enemy-shoot.wav', volume: 0.3 },
+			barrelRoll: { src: 'sounds/barrel-roll.wav', volume: 0.5 },
+			enemyExplode: { src: 'sounds/enemy-explode.wav', volume: 0.6 },
+			playerExplode: { src: 'sounds/player-explode.wav', volume: 0.7 }
+		};
+
+		// Background music system
+		let musicEnabled = true;
+		let musicVolume = 0.6; // 20% volume for background music
+		let levelMusic = {};
+		let musicLoaded = 0;
+		const totalMusicTracks = 8;
+		let currentMusic = null;
+
+		// Music file definitions with fallback formats
+		const musicFiles = {
+			level1: { src: 'sounds/level1-music.wav', volume: 0.4 },
+			level2: { src: 'sounds/level2-music.wav', volume: 0.4 },
+			level3: { src: 'sounds/level3-music.wav', volume: 0.4 },
+			level4: { src: 'sounds/level1-music.wav', volume: 0.4 },
+			level5: { src: 'sounds/level1-music.wav', volume: 0.4 },
+			startScreen: { src: 'sounds/start-screen.wav', volume: 0.5 },
+			levelComplete: { src: 'sounds/level-complete.wav', volume: 0.6 },
+			gameComplete: { src: 'sounds/game-complete.wav', volume: 0.5 }
+		};
+
+
+		function initializeSprites() {
+			console.log('Initializing sprites from external files...');
+			
+			// Load player sprite
+			playerSpriteImage = new Image();
+			playerSpriteImage.onload = function() {
+				imagesLoaded = true;
+				console.log('✅ Player sprite loaded successfully');
+				checkAllSpritesLoaded();
+			};
+			playerSpriteImage.onerror = function(e) {
+				console.error('❌ Failed to load player sprite:', e);
+				imagesLoaded = false;
+			};
+			playerSpriteImage.src = 'player-sprite.png';
+			
+			// Load enemy sprites
+			const enemySprites = [
+				{ img: 'basicFighterImage', src: 'basic-fighter.png', name: 'Basic Fighter' },
+				{ img: 'zigzagFighterImage', src: 'zigzag-fighter.png', name: 'Zigzag Fighter' },
+				{ img: 'stationaryFighterImage', src: 'stationary-fighter.png', name: 'Stationary Fighter' },
+				{ img: 'tankFighterImage', src: 'tank-fighter.png', name: 'Tank Fighter' },
+				{ img: 'ufoFighterImage', src: 'ufo-fighter.png', name: 'UFO Fighter' },
+				{ img: 'wallImage', src: 'wall.png', name: 'Wall' }
+			];
+			
+			enemySprites.forEach((sprite, index) => {
+				const img = new Image();
+				img.onload = function() {
+					enemyImagesLoaded++;
+					console.log(`✅ ${sprite.name} sprite loaded (${enemyImagesLoaded}/${totalEnemyImages})`);
+					checkAllSpritesLoaded();
+				};
+				img.onerror = function(e) {
+					console.error(`❌ Failed to load ${sprite.name} sprite:`, e);
+				};
+				
+				// Assign to global variables
+				switch(sprite.img) {
+					case 'basicFighterImage': basicFighterImage = img; break;
+					case 'zigzagFighterImage': zigzagFighterImage = img; break;
+					case 'stationaryFighterImage': stationaryFighterImage = img; break;
+					case 'tankFighterImage': tankFighterImage = img; break;
+					case 'ufoFighterImage': ufoFighterImage = img; break;
+					case 'wallImage': wallImage = img; break;
+				}
+				
+				img.src = sprite.src;
+			});
+			// Add this line at the end of the function:
+			initializeSounds();			
+			initializeMusic(); // Add this line
+		}
+
+		function checkAllSpritesLoaded() {
+			const allLoaded = imagesLoaded && (enemyImagesLoaded === totalEnemyImages);
+			if (allLoaded) {
+				console.log('🎮 All sprites loaded successfully!');
+			}
+		}
+		
+		function initializeSounds() {
+			console.log('Initializing sound system...');
+			
+			Object.keys(soundFiles).forEach(soundKey => {
+				const soundData = soundFiles[soundKey];
+				const audio = new Audio();
+				
+				audio.addEventListener('loadeddata', () => {
+					soundsLoaded++;
+					console.log(`✅ ${soundKey} sound loaded (${soundsLoaded}/${totalSounds})`);
+					if (soundsLoaded === totalSounds) {
+						console.log('🔊 All sounds loaded successfully!');
+					}
+				});
+				
+				audio.addEventListener('error', (e) => {
+					console.warn(`⚠️ Failed to load ${soundKey} sound - creating fallback`);
+					sounds[soundKey] = createSilentAudio();
+					soundsLoaded++; // Count as loaded to prevent hanging
+				});
+				
+				// Add timeout fallback
+				setTimeout(() => {
+					if (!audio.complete && !sounds[soundKey]) {
+						console.warn(`⏰ Timeout loading ${soundKey} - using fallback`);
+						sounds[soundKey] = createSilentAudio();
+					}
+				}, 3000);
+				
+				audio.preload = 'auto';
+				audio.volume = soundData.volume * masterVolume;
+				audio.src = soundData.src;
+				
+				sounds[soundKey] = audio;
+			});
+			
+			// Create fallbacks after 5 seconds if needed
+			setTimeout(createFallbackSounds, 5000);
+		}
+
+
+		function playSound(soundKey, forceRestart = false) {
+			if (!soundsEnabled || !sounds[soundKey]) return;
+			
+			try {
+				const audio = sounds[soundKey];
+				
+				if (forceRestart) {
+					audio.currentTime = 0;
+				}
+				
+				// Create a clone for overlapping sounds
+				if (soundKey === 'playerShoot' || soundKey === 'enemyShoot' || soundKey === 'enemyExplode') {
+					const audioClone = audio.cloneNode();
+					audioClone.volume = audio.volume;
+					audioClone.play().catch(e => console.warn('Sound play failed:', e));
+				} else {
+					audio.play().catch(e => console.warn('Sound play failed:', e));
+				}
+			} catch (error) {
+				console.warn('Sound system error:', error);
+			}
+		}
+
+		function toggleSound() {
+			soundsEnabled = !soundsEnabled;
+			console.log('Sound', soundsEnabled ? 'enabled' : 'disabled');
+			return soundsEnabled;
+		}		
+		
+		function initializeMusic() {
+			console.log('Initializing background music system...');
+			
+			Object.keys(musicFiles).forEach(musicKey => {
+				const musicData = musicFiles[musicKey];
+				const audio = new Audio();
+				
+				audio.addEventListener('loadeddata', () => {
+					musicLoaded++;
+					console.log(`🎵 ${musicKey} music loaded (${musicLoaded}/${totalMusicTracks})`);
+					if (musicLoaded === totalMusicTracks) {
+						console.log('🎶 All background music loaded successfully!');
+					}
+				});
+				
+				audio.addEventListener('error', (e) => {
+					console.warn(`⚠️ Failed to load ${musicKey} music - creating fallback`);
+					levelMusic[musicKey] = createSilentAudio();
+					musicLoaded++; // Count as loaded to prevent hanging
+				});
+				
+				
+				// Add timeout fallback
+				setTimeout(() => {
+					if (!audio.complete && !levelMusic[musicKey]) {
+						console.warn(`⏰ Timeout loading ${musicKey} - using fallback`);
+						levelMusic[musicKey] = createSilentAudio();
+					}
+				}, 3000);
+				
+				audio.preload = 'auto';
+				audio.loop = true; // Loop background music
+				audio.volume = musicData.volume * musicVolume;
+				audio.src = musicData.src;
+				
+				levelMusic[musicKey] = audio;
+			});
+		}
+
+			function playLevelMusic(levelNumber) {
+				if (!musicEnabled) return;
+				
+				// Don't restart if already playing the same music
+				if (currentMusic && !currentMusic.paused && currentMusic.src.includes(`level${levelNumber}-music`)) {
+					console.log(`🎵 Level ${levelNumber} music already playing`);
+					return;
+				}
+				
+				// Stop current music
+				stopCurrentMusic();
+				
+				const musicKey = `level${levelNumber}`;
+				if (levelMusic[musicKey]) {
+					try {
+						currentMusic = levelMusic[musicKey];
+						currentMusic.currentTime = 0;
+						currentMusic.volume = musicFiles[musicKey].volume * musicVolume;
+						
+						const playPromise = currentMusic.play();
+						if (playPromise !== undefined) {
+							playPromise.then(() => {
+								console.log(`🎵 Level ${levelNumber} music started successfully`);
+							}).catch(error => {
+								console.warn('Music play failed:', error.message);
+								// Try again after a short delay
+								setTimeout(() => {
+									currentMusic.play().catch(e => {
+										console.warn('Second music play attempt failed:', e.message);
+									});
+								}, 500);
+							});
+						}
+					} catch (error) {
+						console.warn('Music system error:', error);
+					}
+				} else {
+					console.warn(`No music found for level ${levelNumber}`);
+				}
+			}
+
+		function stopCurrentMusic() {
+			if (currentMusic) {
+				currentMusic.pause();
+				currentMusic.currentTime = 0;
+				currentMusic = null;
+			}
+		}
+
+		function toggleMusic() {
+			musicEnabled = !musicEnabled;
+			
+			if (!musicEnabled) {
+				stopCurrentMusic();
+			} else {
+				// Restart current level music
+				playLevelMusic(currentLevel);
+			}
+			
+			console.log('Music', musicEnabled ? 'enabled' : 'disabled');
+			return musicEnabled;
+		}
+
+
+		// Add error handling for missing audio files
+		function createSilentAudio() {
+			// Create a silent audio context as fallback
+			const canvas = document.createElement('canvas');
+			const ctx = canvas.getContext('2d');
+			canvas.width = 1;
+			canvas.height = 1;
+			const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+			return {
+				play: () => Promise.resolve(),
+				pause: () => {},
+				volume: 0,
+				currentTime: 0,
+				complete: true
+			};
+		}
+
+		function createFallbackSounds() {
+			console.log('🔧 Creating fallback sound system...');
+			
+			// Create silent fallbacks for all sounds
+			Object.keys(soundFiles).forEach(soundKey => {
+				if (!sounds[soundKey] || sounds[soundKey].error) {
+					sounds[soundKey] = createSilentAudio();
+					console.log(`🔇 Created silent fallback for ${soundKey}`);
+				}
+			});
+			
+			// Create silent fallbacks for all music
+			Object.keys(musicFiles).forEach(musicKey => {
+				if (!levelMusic[musicKey] || levelMusic[musicKey].error) {
+					levelMusic[musicKey] = createSilentAudio();
+					console.log(`🔇 Created silent fallback for ${musicKey}`);
+				}
+			});
+			
+			console.log('✅ Fallback sound system ready');
+		}
+
+		function setMusicVolume(volume) {
+			musicVolume = Math.max(0, Math.min(1, volume));
+			Object.values(levelMusic).forEach(audio => {
+				audio.volume = musicFiles[Object.keys(musicFiles).find(key => levelMusic[key] === audio)].volume * musicVolume;
+			});
+		}		
+		
+		function startGame() {
+			const splashScreen = document.getElementById('splashScreen');
+			splashScreen.classList.add('hidden');
+			gameState = 'playing';
+			
+			// Stop splash music and start level music
+			stopCurrentMusic();
+			initLevel();
+			updateNavBar();
+			playLevelMusic(currentLevel);
+			
+			console.log('🎮 Game started!');
+		}
+
+		function showGameComplete() {
+			gameState = 'gameComplete';
+			stopCurrentMusic();
+			
+			const gameCompleteScreen = document.getElementById('gameCompleteScreen');
+			gameCompleteScreen.style.display = 'flex';
+			
+			// Draw player sprites on the canvases
+			drawPlayerSprites();
+			
+			// Play game complete music
+			playGameCompleteMusic();
+			
+			console.log('🎉 Game Complete screen shown');
+		}
+
+		function drawPlayerSprites() {
+			// Large player sprite
+			const largeCanvas = document.getElementById('playerSpriteLarge');
+			const largeCtx = largeCanvas.getContext('2d');
+			largeCanvas.width = 120;
+			largeCanvas.height = 90;
+			
+			if (playerSpriteImage && playerSpriteImage.complete) {
+				largeCtx.drawImage(playerSpriteImage, 0, 0, 120, 90);
+			} else {
+				// Fallback drawing
+				largeCtx.fillStyle = '#4a90e2';
+				largeCtx.fillRect(24, 36, 72, 18);
+				largeCtx.fillRect(0, 27, 120, 9);
+				largeCtx.fillRect(0, 54, 120, 9);
+			}
+			
+			// Small player sprites
+			for (let i = 1; i <= 3; i++) {
+				const smallCanvas = document.getElementById(`playerSprite${i}`);
+				const smallCtx = smallCanvas.getContext('2d');
+				smallCanvas.width = 40;
+				smallCanvas.height = 30;
+				
+				if (playerSpriteImage && playerSpriteImage.complete) {
+					smallCtx.drawImage(playerSpriteImage, 0, 0, 40, 30);
+				} else {
+					// Fallback drawing
+					smallCtx.fillStyle = '#4a90e2';
+					smallCtx.fillRect(8, 12, 24, 6);
+					smallCtx.fillRect(0, 9, 40, 3);
+					smallCtx.fillRect(0, 18, 40, 3);
+				}
+			}
+		}
+
+		function playGameCompleteMusic() {
+			if (!musicEnabled) return;
+			
+			if (levelMusic['gameComplete']) {
+				try {
+					currentMusic = levelMusic['gameComplete'];
+					currentMusic.currentTime = 0;
+					currentMusic.loop = true;
+					currentMusic.volume = musicFiles['gameComplete'].volume * musicVolume;
+					currentMusic.play().then(() => {
+						console.log('🎵 Game complete music started');
+					}).catch(e => {
+						console.warn('Game complete music failed:', e);
+					});
+				} catch (error) {
+					console.warn('Game complete music error:', error);
+				}
+			}
+		}
+
+		function playLevelCompleteMusic() {
+			if (!musicEnabled) return;
+			
+			stopCurrentMusic();
+			
+			if (levelMusic['levelComplete']) {
+				try {
+					currentMusic = levelMusic['levelComplete'];
+					currentMusic.currentTime = 0;
+					currentMusic.loop = false; // Play once
+					currentMusic.volume = musicFiles['levelComplete'].volume * musicVolume;
+					currentMusic.play().then(() => {
+						console.log('🎵 Level complete music started');
+					}).catch(e => {
+						console.warn('Level complete music failed:', e);
+					});
+				} catch (error) {
+					console.warn('Level complete music error:', error);
+				}
+			}
+		}
+
+		function playStartScreenMusic() {
+			if (!musicEnabled) return;
+			
+			if (levelMusic['startScreen']) {
+				try {
+					currentMusic = levelMusic['startScreen'];
+					currentMusic.currentTime = 0;
+					currentMusic.loop = true;
+					currentMusic.volume = musicFiles['startScreen'].volume * musicVolume;
+					currentMusic.play().then(() => {
+						console.log('🎵 Start screen music started');
+					}).catch(e => {
+						console.warn('Start screen music failed:', e);
+					});
+				} catch (error) {
+					console.warn('Start screen music error:', error);
+				}
+			}
+		}		
+		
+function testAudio() {
+    console.log('🔊 Testing audio system...');
+    
+    // Test if audio context is available
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+        console.log('✅ Audio context available');
+        
+        // Test playing a beep
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        oscillator.frequency.value = 440; // A note
+        gainNode.gain.value = 0.1;
+        
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.1);
+        
+        console.log('🎵 Test beep should play');
+    } catch (error) {
+        console.error('❌ Audio system error:', error);
+    }
+    
+    // Test current music status
+    if (currentMusic) {
+        console.log('Current music status:', {
+            src: currentMusic.src,
+            volume: currentMusic.volume,
+            paused: currentMusic.paused,
+            muted: currentMusic.muted,
+            readyState: currentMusic.readyState
+        });
+    }
+}		
+
+		function testMusicSpecifically() {
+			console.log('🎵 Testing music system specifically...');
+			
+			if (currentMusic) {
+				console.log('Current music object:', {
+					src: currentMusic.src,
+					readyState: currentMusic.readyState,
+					paused: currentMusic.paused,
+					currentTime: currentMusic.currentTime,
+					duration: currentMusic.duration,
+					volume: currentMusic.volume,
+					muted: currentMusic.muted,
+					error: currentMusic.error
+				});
+				
+				// Try to play current music manually
+				currentMusic.play().then(() => {
+					console.log('✅ Manual music play succeeded');
+				}).catch(error => {
+					console.error('❌ Manual music play failed:', error);
+				});
+			}
+			
+			// Test audio context
+			try {
+				const AudioContext = window.AudioContext || window.webkitAudioContext;
+				const audioCtx = new AudioContext();
+				console.log('Audio Context State:', audioCtx.state);
+				
+				if (audioCtx.state === 'suspended') {
+					console.log('⚠️ Audio context is suspended - trying to resume...');
+					audioCtx.resume().then(() => {
+						console.log('✅ Audio context resumed');
+					});
+				}
+			} catch (error) {
+				console.error('❌ Audio context error:', error);
+			}
+		}
+
+			function debugMusicFiles() {
+				console.log('🔍 Debugging music files...');
+				
+				Object.keys(musicFiles).forEach(key => {
+					const musicData = musicFiles[key];
+					const audio = levelMusic[key];
+					
+					console.log(`${key}:`, {
+						src: musicData.src,
+						expectedVolume: musicData.volume * musicVolume,
+						audioExists: !!audio,
+						readyState: audio ? audio.readyState : 'no audio',
+						networkState: audio ? audio.networkState : 'no audio',
+						error: audio ? audio.error : 'no audio'
+					});
+					
+					if (audio && audio.error) {
+						console.error(`❌ ${key} has error:`, audio.error);
+					}
+				});
+			}
+        canvas.width = 800;
+        canvas.height = 400;
+        
+        // HUD visibility toggle
+        let hudVisible = true;
+        
+        // Game constants
+        const GAME_SPEED = 2;
+        const LEVEL_LENGTH = 20 * canvas.width;
+        const BOSS_ZONE_START = LEVEL_LENGTH - (canvas.width * 2);
+		
+		// Local Storage System
+		const GameDB = {
+			save: function(data) {
+				localStorage.setItem('skyFighterStats', JSON.stringify(data));
+			},
+			
+			load: function() {
+				const saved = localStorage.getItem('skyFighterStats');
+				return saved ? JSON.parse(saved) : this.getDefaults();
+			},
+			
+			getDefaults: function() {
+				return {
+					totalKills: 0,
+					totalDeaths: 0,
+					totalStars: 0,
+					highScore: 0,
+					gamesPlayed: 0,
+					totalPlayTime: 0,
+					unlockedUpgrades: []
+				};
+			}
+		};
+
+		// Initialize game stats
+		let gameStats = GameDB.load();		
+        
+        // Game state
+		let score = 0;
+		let stars = 0;
+		let levelProgress = 0;
+		let particles = [];
+		let starAnimations = [];		
+        gameState = 'splash'; // Changed from 'playing' to 'splash'
+        // Player object
+        const player = {
+            x: canvas.width * 0.125,
+            y: canvas.height / 2,
+            width: 40,
+            height: 30,
+            speed: 4,
+            baseSpeed: 4,
+            lives: 5,
+            invulnerable: true,
+            invulnerableTime: 180,
+            bullets: [],
+            respawnTime: 0,
+            barrelRolling: false,
+            barrelRollTime: 0,
+            barrelRollDirection: 0,
+            barrelRollStartY: 0,
+            barrelRollTargetY: 0,
+            slowMode: false,
+            slowModeTimer: 0,
+            slowModeMaxTime: 600,
+            canSlowDown: true,
+            slowModeActive: false,
+            superPowerActive: false,
+            superPowerType: '',
+            superPowerTime: 0,
+            bombRadius: 0,
+            bombMaxRadius: 0,
+            laserBeamActive: false,
+            laserBeamTime: 0,
+            laserBeamPhase: 'stationary', // 'stationary' or 'rotating'
+            laserBeamUpAngle: -90, // degrees
+            laserBeamDownAngle: 90, // degrees
+            bluePowerLevel: 0,
+            greenPowerLevel: 0,
+            fireRate: 200,
+			canShoot: true, // New property for tractor beam			
+        };
+        
+        // Game objects
+        let enemies = [];
+        let walls = [];
+        let collectibles = [];
+        let enemyBullets = [];
+        let boss = null;
+        let bossActive = false;
+        
+        // Background layers for parallax
+        let bgLayers = [
+            { offset: 0, speed: 0.3, color: '#1a4d2e' },
+            { offset: 0, speed: 0.6, color: '#2d5a3d' },
+            { offset: 0, speed: 1, color: '#3a6b4c' }
+        ];
+        
+        // Input handling
+        const keys = {};
+        const touches = {
+            joystick: null,
+            firing: false,
+            slowMode: false,
+            barrelRoll: false
+        };
+        
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+			
+		// Handle splash screen
+		if (gameState === 'splash') {
+			if (e.key === ' ') {
+				e.preventDefault();
+				startGame();
+				return;
+			}
+		}
+		
+		// Handle game complete screen
+		if (gameState === 'gameComplete') {
+			if (e.key === 'r' || e.key === 'R') {
+				location.reload(); // Restart entire game
+				return;
+			}
+		}			
+
+			// Add this in the keydown event listener:
+			if (e.key === 't' || e.key === 'T') {
+				testAudio();
+			}
+			
+			// Add these lines in the keydown event listener:
+			if (e.key === 'y' || e.key === 'Y') {
+				testMusicSpecifically();
+			}
+
+			if (e.key === 'u' || e.key === 'U') {
+				debugMusicFiles();
+			}		
+			
+			
+
+			// Add this section in the keydown event listener, after the existing key handling:
+
+			// Start music on any game control input (if not already playing)
+			if (!currentMusic || currentMusic.paused) {
+				const gameControlKeys = [' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'z', 'Z', 
+									   'w', 'W', 's', 'S', 'a', 'A', 'd', 'D', 
+									   'j', 'J', 'x', 'X', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+				
+				if (gameControlKeys.includes(e.key)) {
+					if (musicEnabled && (!currentMusic || currentMusic.paused)) {
+						console.log('🎵 Starting music due to game control input');
+						playLevelMusic(currentLevel);
+					}
+				}
+			}			
+            
+			// Add this section:
+			if (e.key === 'm' || e.key === 'M') {
+				const soundState = toggleSound();
+				console.log('Sound', soundState ? 'ON' : 'OFF');
+			}
+			
+			// Add this section:
+			if (e.key === 'n' || e.key === 'N') {
+				const musicState = toggleMusic();
+				console.log('Music', musicState ? 'ON' : 'OFF');
+			}
+    			
+						// Superpower controls
+			if (e.key === 'ShiftLeft') { // Left Shift: cycle superpowers
+				cycleSuperpower();
+			}
+			if (e.key === 'ShiftRight') { // Right Shift: activate selected superpower
+				if (!player.superPowerActive && !player.barrelRolling) {
+					activateSelectedSuperpower();
+				}
+			}
+            // Alternative key mappings for keyboard rollover issues
+            if (e.key === 'a' || e.key === 'A') keys['ArrowLeft'] = true;  // A = Slowdown
+            if (e.key === 'd' || e.key === 'D') keys['ArrowRight'] = true; // D = Barrel Roll
+            if (e.key === 'w' || e.key === 'W') keys['ArrowUp'] = true;    // W = Up
+            if (e.key === 's' || e.key === 'S') keys['ArrowDown'] = true;  // S = Down
+            
+            // Numpad 8-directional movement controls
+            if (e.key === '8') keys['ArrowUp'] = true;        // 8 = Up
+            if (e.key === '2') keys['ArrowDown'] = true;      // 2 = Down  
+            if (e.key === '4') keys['ArrowLeft'] = true;      // 4 = Left (Slowdown)
+            if (e.key === '6') keys['ArrowRight'] = true;     // 6 = Right (Barrel Roll/Superpower)
+            
+            // Numpad diagonal controls (true 8-directional)
+            if (e.key === '7') {  // 7 = Left + Up (Diagonal up-left)
+                keys['ArrowLeft'] = true;
+                keys['ArrowUp'] = true;
+            }
+            if (e.key === '9') {  // 9 = Right + Up (Diagonal up-right)
+                keys['ArrowRight'] = true;
+                keys['ArrowUp'] = true;
+            }
+            if (e.key === '1') {  // 1 = Left + Down (Diagonal down-left)
+                keys['ArrowLeft'] = true;
+                keys['ArrowDown'] = true;
+            }
+            if (e.key === '3') {  // 3 = Right + Down (Diagonal down-right)
+                keys['ArrowRight'] = true;
+                keys['ArrowDown'] = true;
+            }
+            
+            // Alternative shooting controls to avoid 3-key rollover
+            if (e.key === 'j' || e.key === 'J') keys[' '] = true;  // J = Shoot (alternative)
+            if (e.key === 'x' || e.key === 'X') keys[' '] = true;  // X = Shoot (alternative)
+            if (e.key === 'Control') keys[' '] = true;              // Ctrl = Shoot (alternative)
+            if (e.key === '5') keys[' '] = true;                    // Numpad 5 = Shoot
+            
+            // Debug logging disabled for smoother gameplay
+            // console.log(`[KEYDOWN] Key pressed: "${e.key}"`);
+            if (e.key === ' ') e.preventDefault();
+            
+            // Toggle HUD visibility
+            if (e.key === 'c' || e.key === 'C' || e.key === 'Enter') {
+                hudVisible = !hudVisible;
+                hud.classList.toggle('hidden', !hudVisible);
+                updateNavBar();
+            }
+			// In keydown event listener, add this after the existing key handling:
+			if (gameState === 'win') {
+				if (e.key === ' ' && currentLevel < MAX_LEVELS) {
+					// Go to next level
+					currentLevel++;
+					gameStats.currentLevel = currentLevel;
+					GameDB.save(gameStats);
+					resetGame();
+				} else if (e.key === 's' || e.key === 'S') {
+					// Save and return to menu
+					gameStats.currentLevel = currentLevel + 1;
+					GameDB.save(gameStats);
+					gameState = 'menu';
+				}
+			}			
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+            
+            // Alternative key mappings for keyboard rollover issues
+            if (e.key === 'a' || e.key === 'A') keys['ArrowLeft'] = false;
+            if (e.key === 'd' || e.key === 'D') keys['ArrowRight'] = false;
+            if (e.key === 'w' || e.key === 'W') keys['ArrowUp'] = false;
+            if (e.key === 's' || e.key === 'S') keys['ArrowDown'] = false;
+            
+            // Numpad controls
+            if (e.key === '8') keys['ArrowUp'] = false;
+            if (e.key === '2') keys['ArrowDown'] = false;
+            if (e.key === '4') keys['ArrowLeft'] = false;
+            if (e.key === '6') keys['ArrowRight'] = false;
+            
+            // Numpad diagonal controls
+            if (e.key === '7') {
+                keys['ArrowLeft'] = false;
+                keys['ArrowUp'] = false;
+            }
+            if (e.key === '9') {
+                keys['ArrowRight'] = false;
+                keys['ArrowUp'] = false;
+            }
+            if (e.key === '1') {
+                keys['ArrowLeft'] = false;
+                keys['ArrowDown'] = false;
+            }
+            if (e.key === '3') {
+                keys['ArrowRight'] = false;
+                keys['ArrowDown'] = false;
+            }
+            
+            // Alternative shooting controls
+            if (e.key === 'j' || e.key === 'J') keys[' '] = false;
+            if (e.key === 'x' || e.key === 'X') keys[' '] = false;
+            if (e.key === 'Control') keys[' '] = false;
+            if (e.key === '5') keys[' '] = false;
+            
+            // Debug logging disabled for smoother gameplay
+            // console.log(`[KEYUP] Key released: "${e.key}"`);
+        });
+        
+        // Touch controls
+        const isTouchDevice = 'ontouchstart' in window;
+        let joystickCenter = { x: 0, y: 0 };
+        let joystickKnob = document.getElementById('joystickKnob');
+        let fireButton = document.getElementById('fireButton');
+        let slowButton = document.getElementById('slowButton');
+        let barrelRollButton = document.getElementById('barrelRollButton');
+        
+        if (isTouchDevice) {
+            const virtualJoystick = document.getElementById('virtualJoystick');
+            const rect = virtualJoystick.getBoundingClientRect();
+            joystickCenter.x = rect.left + rect.width / 2;
+            joystickCenter.y = rect.top + rect.height / 2;
+            
+            virtualJoystick.addEventListener('touchstart', handleJoystickStart);
+            virtualJoystick.addEventListener('touchmove', handleJoystickMove);
+            virtualJoystick.addEventListener('touchend', handleJoystickEnd);
+            
+			// Find this section and REPLACE it:
+			fireButton.addEventListener('touchstart', (e) => {
+				e.preventDefault();
+				touches.firing = !touches.firing;
+				fireButton.classList.toggle('active', touches.firing);
+				
+				// ADD THIS: Start music on touch input
+				if (musicEnabled && (!currentMusic || currentMusic.paused)) {
+					console.log('🎵 Starting music due to touch input');
+					playLevelMusic(currentLevel);
+				}
+			});
+            
+            slowButton.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                touches.slowMode = true;
+                slowButton.classList.add('active');
+            });
+            slowButton.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                touches.slowMode = false;
+                slowButton.classList.remove('active');
+            });
+            
+            barrelRollButton.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                touches.barrelRoll = true;
+            });
+            barrelRollButton.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                touches.barrelRoll = false;
+            });
+            
+            document.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+            document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+        }
+        
+        function handleJoystickStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = e.target.getBoundingClientRect();
+            joystickCenter.x = rect.left + rect.width / 2;
+            joystickCenter.y = rect.top + rect.height / 2;
+            touches.joystick = touch.identifier;
+            updateJoystick(touch.clientX, touch.clientY);
+        }
+        
+        function handleJoystickMove(e) {
+            e.preventDefault();
+            if (touches.joystick !== null) {
+                for (let touch of e.touches) {
+                    if (touch.identifier === touches.joystick) {
+                        updateJoystick(touch.clientX, touch.clientY);
+                        break;
+                    }
+                }
+            }
+        }
+        
+        function handleJoystickEnd(e) {
+            e.preventDefault();
+            touches.joystick = null;
+            joystickKnob.style.transform = 'translate(-50%, -50%)';
+            keys['ArrowUp'] = false;
+            keys['ArrowDown'] = false;
+        }
+        
+        function updateJoystick(touchX, touchY) {
+            const dx = touchX - joystickCenter.x;
+            const dy = touchY - joystickCenter.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            const maxDistance = 25;
+            
+            if (distance > maxDistance) {
+                const angle = Math.atan2(dy, dx);
+                joystickKnob.style.transform = `translate(-50%, -50%) translate(${Math.cos(angle) * maxDistance}px, ${Math.sin(angle) * maxDistance}px)`;
+            } else {
+                joystickKnob.style.transform = `translate(-50%, -50%) translate(${dx}px, ${dy}px)`;
+            }
+            
+            const threshold = 10;
+            keys['ArrowUp'] = dy < -threshold;
+            keys['ArrowDown'] = dy > threshold;
+        }
+        
+        // Initialize level
+
+			let currentLevel = 1;
+			const MAX_LEVELS = 5;		
+			
+        function initLevel() {
+
+            walls = [];
+            collectibles = [];
+            boss = null;
+            bossActive = false;
+            
+            const wallPositions = [];
+            const wallEndX = BOSS_ZONE_START;
+            
+            // Generate walls with proper spacing and consistent structure
+            for (let i = 0; i < 35; i++) {
+                const x = 500 + i * 400;
+                if (x >= wallEndX) break;
+                
+                const gapY = Math.random() * (canvas.height - 150) + 75;
+                const gapHeight = 80 + Math.random() * 40;
+                
+                // Top wall
+                walls.push({
+                    x: x,
+                    y: 0,
+                    width: 60,
+                    height: gapY - gapHeight/2,
+                    originalX: x // Store original position to prevent drift
+                });
+                
+                // Bottom wall
+                walls.push({
+                    x: x,
+                    y: gapY + gapHeight/2,
+                    width: 60,
+                    height: canvas.height - (gapY + gapHeight/2),
+                    originalX: x // Store original position to prevent drift
+                });
+                
+                wallPositions.push({
+                    x: x,
+                    safeTop: gapY - gapHeight/2 + 20,
+                    safeBottom: gapY + gapHeight/2 - 20
+                });
+            }
+            
+            for (let i = 0; i < 50; i++) {
+                const collectX = 400 + Math.random() * (wallEndX - 400);
+                let collectY = 50 + Math.random() * (canvas.height - 100);
+                
+                wallPositions.forEach(wall => {
+                    if (Math.abs(collectX - wall.x) < 100) {
+                        collectY = wall.safeTop + Math.random() * (wall.safeBottom - wall.safeTop);
+                    }
+                });
+                
+                const rand = Math.random();
+                let type = 'star';
+                let color = '#ffeb3b';
+                
+                if (rand < 0.2) {
+                    type = 'blue';
+                    color = '#00b4ff';
+                } else if (rand < 0.35) {
+                    type = 'green';
+                    color = '#00ff88';
+                }
+                
+                collectibles.push({
+                    x: collectX,
+                    y: collectY,
+                    type: type,
+                    color: color,
+                    collected: false,
+                    radius: 15
+                });
+            }
+			
+		
+			// Add 4 heart power-ups distributed across level quarters
+			for (let quarter = 0; quarter < 4; quarter++) {
+				const quarterStart = wallEndX * (quarter / 4);
+				const quarterEnd = wallEndX * ((quarter + 1) / 4);
+				
+				const collectX = quarterStart + Math.random() * (quarterEnd - quarterStart);
+				let collectY = 80 + Math.random() * (canvas.height - 160);
+				
+				// Ensure hearts don't spawn in walls
+				wallPositions.forEach(wall => {
+					if (Math.abs(collectX - wall.x) < 100) {
+						collectY = wall.safeTop + Math.random() * (wall.safeBottom - wall.safeTop);
+					}
+				});
+				
+				collectibles.push({
+					x: collectX,
+					y: collectY,
+					type: 'heart',
+					color: '#ff69b4',
+					collected: false,
+					radius: 15
+				});
+			}
+        
+			// Add at the end of the function:
+				playLevelMusic(currentLevel);            			
+        }
+		
+				function initLevel2() {
+				// Desert theme
+				bgLayers = [
+					{ offset: 0, speed: 0.3, color: '#8B4513' },
+					{ offset: 0, speed: 0.6, color: '#CD853F' },
+					{ offset: 0, speed: 1, color: '#DEB887' }
+				];
+				
+				// More walls, tighter gaps
+				walls = [];
+				const wallPositions = [];
+				const wallEndX = BOSS_ZONE_START;
+				
+				for (let i = 0; i < 45; i++) { // More walls
+					const x = 400 + i * 350; // Tighter spacing
+					if (x >= wallEndX) break;
+					
+					const gapY = Math.random() * (canvas.height - 130) + 65;
+					const gapHeight = 70 + Math.random() * 30; // Smaller gaps
+					
+					walls.push({
+						x: x, y: 0, width: 60,
+						height: gapY - gapHeight/2, originalX: x
+					});
+					walls.push({
+						x: x, y: gapY + gapHeight/2, width: 60,
+						height: canvas.height - (gapY + gapHeight/2), originalX: x
+					});
+					
+					wallPositions.push({
+						x: x,
+						safeTop: gapY - gapHeight/2 + 15,
+						safeBottom: gapY + gapHeight/2 - 15
+					});
+				}
+				
+				generateCollectibles(wallPositions, wallEndX, 60); // More collectibles
+				// Add at the end:
+				playLevelMusic(2);
+			}
+
+			function initLevel3() {
+				// Ocean theme
+				bgLayers = [
+					{ offset: 0, speed: 0.3, color: '#003366' },
+					{ offset: 0, speed: 0.6, color: '#004080' },
+					{ offset: 0, speed: 1, color: '#0066CC' }
+				];
+				
+				walls = [];
+				const wallPositions = [];
+				const wallEndX = BOSS_ZONE_START;
+				
+				// Wavy wall patterns
+				for (let i = 0; i < 40; i++) {
+					const x = 500 + i * 400;
+					if (x >= wallEndX) break;
+					
+					const waveOffset = Math.sin(i * 0.5) * 30;
+					const gapY = Math.random() * (canvas.height - 150) + 75 + waveOffset;
+					const gapHeight = 85 + Math.random() * 35;
+					
+					walls.push({
+						x: x, y: 0, width: 60,
+						height: gapY - gapHeight/2, originalX: x
+					});
+					walls.push({
+						x: x, y: gapY + gapHeight/2, width: 60,
+						height: canvas.height - (gapY + gapHeight/2), originalX: x
+					});
+					
+					wallPositions.push({
+						x: x,
+						safeTop: gapY - gapHeight/2 + 20,
+						safeBottom: gapY + gapHeight/2 - 20
+					});
+				}
+				
+				generateCollectibles(wallPositions, wallEndX, 70);
+				playLevelMusic(3);
+			}
+
+			function initLevel4() {
+				// Volcanic theme
+				bgLayers = [
+					{ offset: 0, speed: 0.3, color: '#8B0000' },
+					{ offset: 0, speed: 0.6, color: '#CD5C5C' },
+					{ offset: 0, speed: 1, color: '#FF6347' }
+				];
+				
+				walls = [];
+				const wallPositions = [];
+				const wallEndX = BOSS_ZONE_START;
+				
+				// Jagged, dangerous walls
+				for (let i = 0; i < 50; i++) {
+					const x = 450 + i * 320; // Very tight
+					if (x >= wallEndX) break;
+					
+					const gapY = Math.random() * (canvas.height - 120) + 60;
+					const gapHeight = 60 + Math.random() * 25; // Very small gaps
+					
+					walls.push({
+						x: x, y: 0, width: 65, // Wider walls
+						height: gapY - gapHeight/2, originalX: x
+					});
+					walls.push({
+						x: x, y: gapY + gapHeight/2, width: 65,
+						height: canvas.height - (gapY + gapHeight/2), originalX: x
+					});
+					
+					wallPositions.push({
+						x: x,
+						safeTop: gapY - gapHeight/2 + 12,
+						safeBottom: gapY + gapHeight/2 - 12
+					});
+				}
+				
+				generateCollectibles(wallPositions, wallEndX, 80);
+				playLevelMusic(4);
+			}
+
+			function initLevel5() {
+				// Space theme
+				bgLayers = [
+					{ offset: 0, speed: 0.3, color: '#191970' },
+					{ offset: 0, speed: 0.6, color: '#483D8B' },
+					{ offset: 0, speed: 1, color: '#6A5ACD' }
+				];
+				
+				walls = [];
+				const wallPositions = [];
+				const wallEndX = BOSS_ZONE_START;
+				
+				// Asteroid field pattern
+				for (let i = 0; i < 35; i++) {
+					const x = 600 + i * 450; // Spaced out
+					if (x >= wallEndX) break;
+					
+					const gapY = Math.random() * (canvas.height - 160) + 80;
+					const gapHeight = 90 + Math.random() * 45; // Larger gaps
+					
+					walls.push({
+						x: x, y: 0, width: 55,
+						height: gapY - gapHeight/2, originalX: x
+					});
+					walls.push({
+						x: x, y: gapY + gapHeight/2, width: 55,
+						height: canvas.height - (gapY + gapHeight/2), originalX: x
+					});
+					
+					wallPositions.push({
+						x: x,
+						safeTop: gapY - gapHeight/2 + 25,
+						safeBottom: gapY + gapHeight/2 - 25
+					});
+				}
+				
+				generateCollectibles(wallPositions, wallEndX, 90);
+				playLevelMusic(5);
+			}
+
+			function generateCollectibles(wallPositions, wallEndX, count) {
+				collectibles = [];
+				
+				for (let i = 0; i < count; i++) {
+					const collectX = 400 + Math.random() * (wallEndX - 400);
+					let collectY = 50 + Math.random() * (canvas.height - 100);
+					
+					wallPositions.forEach(wall => {
+						if (Math.abs(collectX - wall.x) < 100) {
+							collectY = wall.safeTop + Math.random() * (wall.safeBottom - wall.safeTop);
+						}
+					});
+					
+					const rand = Math.random();
+					let type = 'star';
+					let color = '#ffeb3b';
+					
+					if (rand < 0.18) {
+						type = 'blue';
+						color = '#00b4ff';
+					} else if (rand < 0.32) {
+						type = 'green';
+						color = '#00ff88';
+					}
+					
+					collectibles.push({
+						x: collectX, y: collectY,
+						type: type, color: color,
+						collected: false, radius: 15
+					});
+				}
+				
+				// Add hearts
+				for (let quarter = 0; quarter < 4; quarter++) {
+					const quarterStart = wallEndX * (quarter / 4);
+					const quarterEnd = wallEndX * ((quarter + 1) / 4);
+					
+					const collectX = quarterStart + Math.random() * (quarterEnd - quarterStart);
+					let collectY = 80 + Math.random() * (canvas.height - 160);
+					
+					wallPositions.forEach(wall => {
+						if (Math.abs(collectX - wall.x) < 100) {
+							collectY = wall.safeTop + Math.random() * (wall.safeBottom - wall.safeTop);
+						}
+					});
+					
+					collectibles.push({
+						x: collectX, y: collectY,
+						type: 'heart', color: '#ff69b4',
+						collected: false, radius: 15
+					});
+				}
+			}
+
+			// Boss creation functions
+			function createBoss2() {
+				return {
+					x: canvas.width - 120,
+					y: canvas.height / 2 - 75,
+					width: 140, height: 100,
+					health: 150, maxHealth: 150,
+					type: 'twin_rotor',
+					phase: 'hover', phaseTimer: 150,
+					shootTimer: 0, hoverDirection: 1,
+					originalY: canvas.height / 2 - 75,
+					rotorSpeed1: 0, rotorSpeed2: 0
+				};
+			}
+
+			function createBoss3() {
+				return {
+					x: canvas.width - 110,
+					y: canvas.height / 2 - 65,
+					width: 130, height: 95,
+					health: 200, maxHealth: 200,
+					type: 'stealth_fighter',
+					phase: 'visible', phaseTimer: 180,
+					shootTimer: 0, invisibleTimer: 0,
+					originalY: canvas.height / 2 - 65,
+					isVisible: true
+				};
+			}
+
+			function createBoss4() {
+				return {
+					x: canvas.width - 150,
+					y: canvas.height / 2 - 80,
+					width: 160, height: 110,
+					health: 250, maxHealth: 250,
+					type: 'flying_carrier',
+					phase: 'launch', phaseTimer: 200,
+					shootTimer: 0, launchTimer: 0,
+					originalY: canvas.height / 2 - 80,
+					fightersLaunched: 0
+				};
+			}
+
+			function createBoss5() {
+				return {
+					x: canvas.width - 100,
+					y: canvas.height / 2 - 70,
+					width: 120, height: 100,
+					health: 300, maxHealth: 300,
+					type: 'final_boss',
+					phase: 'multi_attack', phaseTimer: 240,
+					shootTimer: 0, specialTimer: 0,
+					originalY: canvas.height / 2 - 70,
+					attackPattern: 0
+				};
+			}
+
+        function createPlayerBullets(bulletType) {
+            const baseX = player.x + player.width;
+            const baseY = player.y + player.height/2;
+            
+            if (player.greenPowerLevel === 0) {
+                // Level 0: 1 bullet straight forward
+                player.bullets.push({
+                    x: baseX,
+                    y: baseY,
+                    width: bulletType === 'laser' ? 20 : 10,
+                    height: bulletType === 'laser' ? 2 : 4,
+                    speed: bulletType === 'fast' ? 12 : 8,
+                    type: bulletType,
+                    angle: 0,
+                    electricOffset: 0
+                });
+            } else if (player.greenPowerLevel === 1) {
+                // Level 1: 2 bullets stacked vertically
+                for (let i = -1; i <= 0; i++) {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY + (i * 10),
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: 0,
+                        electricOffset: 0
+                    });
+                }
+            } else if (player.greenPowerLevel === 2) {
+                // Level 2: 3 bullets straight forward
+                for (let i = -1; i <= 1; i++) {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY + (i * 10),
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: 0,
+                        electricOffset: 0
+                    });
+                }
+            } else if (player.greenPowerLevel === 3) {
+                // Level 3: 4 bullets - 3 straight + 1 angled up (10°)
+                for (let i = -1; i <= 1; i++) {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY + (i * 10),
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: 0,
+                        electricOffset: 0
+                    });
+                }
+                // Add 1 angled up (10°)
+                player.bullets.push({
+                    x: baseX,
+                    y: baseY,
+                    width: bulletType === 'laser' ? 20 : 10,
+                    height: bulletType === 'laser' ? 2 : 4,
+                    speed: bulletType === 'fast' ? 12 : 8,
+                    type: bulletType,
+                    angle: -10 * Math.PI / 180,
+                    electricOffset: 0
+                });
+            } else if (player.greenPowerLevel === 4) {
+                // Level 4: 5 bullets - 3 straight + 1 angled up (10°) + 1 angled down (10°)
+                for (let i = -1; i <= 1; i++) {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY + (i * 10),
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: 0,
+                        electricOffset: 0
+                    });
+                }
+                // Add angled bullets
+                const angles = [-10, 10]; // up, down
+                angles.forEach(angle => {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY,
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: angle * Math.PI / 180,
+                        electricOffset: 0
+                    });
+                });
+            } else if (player.greenPowerLevel === 5) {
+                // Level 5: 6 bullets - 3 straight + 2 angled up (10°, 20°) + 1 angled down (10°)
+                for (let i = -1; i <= 1; i++) {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY + (i * 10),
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: 0,
+                        electricOffset: 0
+                    });
+                }
+                // Add angled bullets
+                const angles = [-20, -10, 10]; // up 20°, up 10°, down 10°
+                angles.forEach(angle => {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY,
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: angle * Math.PI / 180,
+                        electricOffset: 0
+                    });
+                });
+            } else if (player.greenPowerLevel === 6) {
+                // Level 6: 7 bullets - 3 straight + 2 angled up (10°, 20°) + 2 angled down (10°, 20°)
+                for (let i = -1; i <= 1; i++) {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY + (i * 10),
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: 0,
+                        electricOffset: 0
+                    });
+                }
+                // Add angled bullets
+                const angles = [-20, -10, 10, 20]; // up 20°, up 10°, down 10°, down 20°
+                angles.forEach(angle => {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY,
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: angle * Math.PI / 180,
+                        electricOffset: 0
+                    });
+                });
+            } else if (player.greenPowerLevel >= 7) {
+                // Level 7+: 9 bullets - 3 straight + 3 angled up (10°, 20°, 30°) + 3 angled down (10°, 20°, 30°)
+                for (let i = -1; i <= 1; i++) {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY + (i * 10),
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: 0,
+                        electricOffset: 0
+                    });
+                }
+                // Add angled bullets
+                const angles = [-30, -20, -10, 10, 20, 30]; // up 30°, 20°, 10°, down 10°, 20°, 30°
+                angles.forEach(angle => {
+                    player.bullets.push({
+                        x: baseX,
+                        y: baseY,
+                        width: bulletType === 'laser' ? 20 : 10,
+                        height: bulletType === 'laser' ? 2 : 4,
+                        speed: bulletType === 'fast' ? 12 : 8,
+                        type: bulletType,
+                        angle: angle * Math.PI / 180,
+                        electricOffset: 0
+                    });
+                });
+            }
+        }
+        
+        let lastShot = 0;
+ 
+		 function playerShoot() {
+			const now = Date.now();
+			const fireRate = player.bluePowerLevel === 1 ? 100 : player.fireRate;
+			
+			if (now - lastShot > fireRate) {
+				const bulletType = player.bluePowerLevel === 0 ? 'normal' : 
+								 player.bluePowerLevel === 1 ? 'fast' :
+								 player.bluePowerLevel === 2 ? 'laser' : 'electric';
+				
+				createPlayerBullets(bulletType);
+				playSound('playerShoot'); // Add sound effect
+				lastShot = now;
+			}
+		}
+        
+		
+		function getBulletDamage() {
+			const damageMultipliers = [
+				1.0,  // Level 0: baseline
+				1.0,  // Level 1: baseline  
+				1.2,  // Level 2: +20%
+				1.4,  // Level 3: +40%
+				1.6,  // Level 4: +60%
+				1.8,  // Level 5: +80%
+				2.0,  // Level 6: +100% (double)
+				2.3,  // Level 7: +130%
+				2.6,  // Level 8: +160%
+				3.0   // Level 9: +200% (triple)
+			];
+			
+			const level = Math.min(player.bluePowerLevel, damageMultipliers.length - 1);
+			return damageMultipliers[level];
+		}
+
+        function activate10StarSuperpower() {
+            if (stars >= 10) {
+                stars -= 10;
+                player.superPowerActive = true;
+                player.superPowerType = '10star';
+                player.superPowerTime = 30;
+                
+                player.barrelRolling = true;
+                player.barrelRollTime = 30;
+                player.barrelRollStartY = player.y;
+				playSound('barrelRoll'); // Add this line
+                player.barrelRollTargetY = player.y;
+            }
+        }
+        
+        function activate15StarSuperpower() {
+            if (stars >= 15) { // 15
+                stars -= 15; //  15
+                player.superPowerActive = true;
+                player.superPowerType = '15star';
+                player.superPowerTime = 420; // 7 seconds at 60fps
+                player.laserBeamActive = true;
+                player.laserBeamTime = 0;
+                player.laserBeamPhase = 'stationary';
+                player.laserBeamUpAngle = -90; // pointing up
+                player.laserBeamDownAngle = 90; // pointing down
+                
+                player.barrelRolling = true;
+                player.barrelRollTime = 30;
+                player.barrelRollStartY = player.y;
+				playSound('barrelRoll'); // Add this line
+                player.barrelRollTargetY = player.y;
+            }
+        }
+        
+        function activate20StarSuperpower() {
+            if (stars >= 20) {
+                stars -= 20;
+                player.superPowerActive = true;
+                player.superPowerType = '20star';
+                player.superPowerTime = 60;
+                player.bombRadius = 0;
+                player.bombMaxRadius = player.width * 6;
+                
+                player.barrelRolling = true;
+                player.barrelRollTime = 30;
+                player.barrelRollStartY = player.y;
+				playSound('barrelRoll'); // Add this line
+                player.barrelRollTargetY = player.y;
+                
+                enemies = [];
+                enemyBullets = [];
+                
+                if (boss && bossActive) {
+                    boss.health -= 50;
+                    if (boss.health <= 0) {
+                        destroyBoss();
+                    }
+                }
+            }
+        }
+        
+		// Superpower selection system
+			let selectedSuperpower = 0; // 0=barrel roll, 1=10star, 2=15star, 3=20star
+			let availableSuperpowers = [];
+
+			function updateAvailableSuperpowers() {
+				availableSuperpowers = [0]; // Always have barrel roll
+				if (stars >= 10) availableSuperpowers.push(1); // 10-star
+				if (stars >= 15) availableSuperpowers.push(2); // 15-star  
+				if (stars >= 20) availableSuperpowers.push(3); // 20-star
+				
+				// Reset selection if current isn't available
+				if (!availableSuperpowers.includes(selectedSuperpower)) {
+					selectedSuperpower = 0;
+				}
+			}
+
+			function cycleSuperpower() {
+				updateAvailableSuperpowers();
+				const currentIndex = availableSuperpowers.indexOf(selectedSuperpower);
+				const nextIndex = (currentIndex + 1) % availableSuperpowers.length;
+				selectedSuperpower = availableSuperpowers[nextIndex];
+			}
+
+			function activateSelectedSuperpower() {
+				updateAvailableSuperpowers();
+				
+				switch(selectedSuperpower) {
+					case 0: // Barrel roll
+						player.barrelRolling = true;
+						player.barrelRollTime = 30;
+						player.barrelRollStartY = player.y;
+						playSound('barrelRoll'); // Add this line
+						player.barrelRollDirection = 0;
+						player.barrelRollTargetY = player.y;
+						break;
+					case 1: // 10-star
+						activate10StarSuperpower();
+						break;
+					case 2: // 15-star
+						activate15StarSuperpower();
+						break;
+					case 3: // 20-star
+						activate20StarSuperpower();
+						break;
+				}
+			}
+
+        function superPowerShoot() {
+            const bulletType = player.bluePowerLevel === 0 ? 'normal' : 
+                             player.bluePowerLevel === 1 ? 'fast' :
+                             player.bluePowerLevel === 2 ? 'laser' : 'electric';
+            
+            const angles = [0, Math.PI/4, Math.PI/2, 3*Math.PI/4, Math.PI, 5*Math.PI/4, 3*Math.PI/2, 7*Math.PI/4];
+            
+            angles.forEach(angle => {
+                player.bullets.push({
+                    x: player.x + player.width/2,
+                    y: player.y + player.height/2,
+                    width: bulletType === 'laser' ? 20 : 10,
+                    height: bulletType === 'laser' ? 2 : 4,
+                    speed: bulletType === 'fast' ? 12 : 8,
+                    type: bulletType,
+                    angle: angle,
+                    electricOffset: 0
+                });
+            });
+        }
+        
+			// In spawnBoss(), update boss creation:
+			function spawnBoss() {
+				if (!bossActive && levelProgress >= BOSS_ZONE_START && !boss) {
+					bossActive = true;
+					
+					switch(currentLevel) {
+						case 1: boss = createBoss1(); break;
+						case 2: boss = createBoss2(); break;
+						case 3: boss = createBoss3(); break;
+						case 4: boss = createBoss4(); break;
+						case 5: boss = createBoss5(); break;
+						default: boss = createBoss1(); break;
+					}
+					
+					enemies = [];
+					enemyBullets = [];
+				}
+			}
+
+			function createBoss1() {
+				return {
+					x: canvas.width - 100,
+					y: canvas.height / 2 - 60,
+					width: 120, height: 90,
+					health: 100, maxHealth: 100,
+					phase: 'hover', phaseTimer: 120,
+					shootTimer: 0, hoverDirection: 1,
+					originalY: canvas.height / 2 - 60,
+					strafeY: canvas.height - 120
+				};
+			}
+        function updateBoss() {
+            boss.phaseTimer--;
+            
+            switch (boss.phase) {
+                case 'hover':
+                    boss.y += boss.hoverDirection * 2;
+                    if (boss.y <= 50 || boss.y >= canvas.height - boss.height - 50) {
+                        boss.hoverDirection *= -1;
+                    }
+                    
+                    boss.shootTimer--;
+                    if (boss.shootTimer <= 0) {
+                        enemyBullets.push({
+                            x: boss.x,
+                            y: boss.y + boss.height/2,
+                            width: 12,
+                            height: 6,
+                            speed: 4,
+                            angle: 0
+                        });
+                        playSound('enemyShoot'); // Add this line
+                        enemyBullets.push({
+                            x: boss.x,
+                            y: boss.y + boss.height/2,
+                            width: 10,
+                            height: 5,
+                            speed: 3,
+                            angle: 3
+                        });
+						playSound('enemyShoot'); // Add this line
+                        enemyBullets.push({
+                            x: boss.x,
+                            y: boss.y + boss.height/2,
+                            width: 10,
+                            height: 5,
+                            speed: 3,
+                            angle: -3
+                        });
+                        playSound('enemyShoot'); // Add this line
+                        boss.shootTimer = 45;
+                    }
+                    
+                    if (boss.phaseTimer <= 0) {
+                        boss.phase = 'approach';
+                        boss.phaseTimer = 90;
+                    }
+                    break;
+                    
+                case 'approach':
+                    const targetX = player.x + (canvas.width - player.x) / 2;
+                    boss.x += (targetX - boss.x) * 0.02;
+                    
+                    if (boss.phaseTimer <= 0) {
+                        boss.phase = 'strafe';
+                        boss.phaseTimer = 60;
+                    }
+                    break;
+                    
+                case 'strafe':
+                    boss.y += 3;
+                    
+                    boss.shootTimer--;
+                    if (boss.shootTimer <= 0) {
+                        for (let i = 0; i < 5; i++) {
+                            enemyBullets.push({
+                                x: boss.x + i * 20,
+                                y: boss.y + boss.height,
+                                width: 8,
+                                height: 12,
+                                speed: 6,
+                                angle: 0
+                            });
+							playSound('enemyShoot'); // Add this line
+                        }
+                        boss.shootTimer = 15;
+                    }
+                    
+                    if (boss.phaseTimer <= 0) {
+                        boss.phase = 'retreat';
+                        boss.phaseTimer = 90;
+                    }
+                    break;
+                    
+                case 'retreat':
+                    boss.x += (canvas.width - 100 - boss.x) * 0.03;
+                    boss.y += (boss.originalY - boss.y) * 0.03;
+                    
+                    if (boss.phaseTimer <= 0) {
+                        boss.phase = 'hover';
+                        boss.phaseTimer = 120;
+                    }
+                    break;
+            }
+        }
+        
+        function destroyBoss() {
+            createExplosion(boss.x + boss.width/2, boss.y + boss.height/2, '#ff0000');
+            createExplosion(boss.x + boss.width/4, boss.y + boss.height/4, '#ff6b35');
+            createExplosion(boss.x + boss.width*3/4, boss.y + boss.height*3/4, '#ffeb3b');
+            
+            for (let i = 0; i < 50; i++) {
+                particles.push({
+                    x: boss.x + boss.width/2,
+                    y: boss.y + boss.height/2,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 0.5) * 12,
+                    life: 60,
+                    color: ['#ff0000', '#ff6b35', '#ffeb3b'][Math.floor(Math.random() * 3)]
+                });
+            }
+            
+			boss = null;
+			bossActive = false;
+			score += 50;
+			
+			// Check if this is the final level
+			if (currentLevel >= MAX_LEVELS) {
+				showGameComplete(); // Changed from gameState = 'win'
+			} else {
+				gameState = 'win';
+				playLevelCompleteMusic(); // Add this line
+			}
+        }
+		
+		
+        
+        let enemySpawnTimer = 0;
+        function spawnEnemy() {
+            if (levelProgress >= BOSS_ZONE_START) {
+                spawnBoss();
+                return;
+            }
+            
+            if (enemySpawnTimer <= 0 && enemies.length < 5) {
+                const types = ['basic', 'zigzag', 'tank', 'stationary', 'ufo', 'shield', 'tractor', 'gravity'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                
+                let enemyY = 50 + Math.random() * (canvas.height - 100);
+                if (type === 'stationary' || type === 'ufo') {
+                    enemyY = Math.max(60, Math.min(canvas.height - 60, enemyY));
+                }
+				// Add this after the existing enemy type configurations
+				if (type === 'shield') {
+					enemyY = Math.max(60, Math.min(canvas.height - 60, enemyY));
+				}
+                
+				 const enemy = {
+					x: canvas.width + 50,
+					y: enemyY,
+					width: type === 'ufo' ? 45 : type === 'shield' ? 40 : 35,
+					height: type === 'ufo' ? 35 : type === 'shield' ? 30 : 25,
+					type: type,
+					health: type === 'basic' ? 1 : 
+							type === 'zigzag' ? 2 : 
+							type === 'ufo' ? 4 : 
+							type === 'shield' ? 4 :
+							type === 'tractor' ? 2 :
+							type === 'gravity' ? 3 : 3,
+					maxHealth: type === 'basic' ? 1 : 
+							   type === 'zigzag' ? 2 : 
+							   type === 'ufo' ? 4 : 
+							   type === 'shield' ? 4 :
+							   type === 'tractor' ? 2 :
+							   type === 'gravity' ? 3 : 3,
+					speed: type === 'tank' ? 1 : 
+						   type === 'stationary' ? 0.5 : 
+						   type === 'ufo' ? 1.5 : 
+						   type === 'shield' ? 1.8 :
+						   type === 'tractor' ? 1.2 :
+						   type === 'gravity' ? 1.0 : 2,
+                    shootTimer: 0,
+                    waveOffset: Math.random() * Math.PI * 2,
+                    orbiting: false,
+                    orbitAngle: 0,
+                    orbitCenterX: 0,
+                    orbitCenterY: 0,
+                    // UFO-specific properties
+                    ufoState: 'normal', // 'normal', 'rapid_fire', 'pause', 'super_move'
+                    ufoStateTimer: 0,
+                    ufoRapidFireCount: 0,
+                    ufoSuperMoveUsed: false,
+                    ufoLoopPhase: 0,
+                    ufoOriginalY: enemyY,
+					// Shield-specific properties
+					shieldActive: false,
+					shieldTimer: 0,
+					shieldMaxTime: 180, // 3 seconds at 60fps
+					shieldTriggered: false,	
+				   // Tractor beam properties
+					tractorActive: false,
+					tractorRange: 80,
+					tractorPullSpeed: 1, // 25% of normal speed
+					// Gravity properties
+					gravityActive: false,
+					gravityRange: 120, // 3 ship lengths
+					gravityPullSpeed: 0.6 // 15% speed					
+                };
+                enemies.push(enemy);
+                enemySpawnTimer = 60 + Math.random() * 60;
+            }
+            enemySpawnTimer--;
+        }
+        
+        function createExplosion(x, y, color = '#ff6b35') {
+            for (let i = 0; i < 12; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6,
+                    life: 30,
+                    color: color
+                });
+            }
+        }
+        
+        function findSafeSpawnPosition() {
+            // Spawn near where player died, not at left edge
+            const spawnX = Math.max(canvas.width * 0.125, player.x);
+            let safeY = player.y;
+            
+            // Find a safe Y position near death location
+            for (let y = Math.max(50, player.y - 100); y < Math.min(canvas.height - 50, player.y + 100); y += 20) {
+                let safe = true;
+                
+                for (let wall of walls) {
+                    if (wall.x > spawnX - 100 && wall.x < spawnX + 100) {
+                        if (y + player.height > wall.y && y < wall.y + wall.height) {
+                            safe = false;
+                            break;
+                        }
+                    }
+                }
+                
+                if (safe) {
+                    for (let enemy of enemies) {
+                        const dx = Math.abs(enemy.x - spawnX);
+                        const dy = Math.abs(enemy.y - y);
+                        if (dx < 150 && dy < 100) {
+                            safe = false;
+                            break;
+                        }
+                    }
+                }
+                
+                if (safe) {
+                    for (let bullet of enemyBullets) {
+                        const dx = Math.abs(bullet.x - spawnX);
+                        const dy = Math.abs(bullet.y - y);
+                        if (dx < 100 && dy < 50) {
+                            safe = false;
+                            break;
+                        }
+                    }
+                }
+                
+                if (safe) {
+                    safeY = y;
+                    break;
+                }
+            }
+            
+            return { x: spawnX, y: safeY };
+        }
+        
+        function update() {
+		// Don't update game logic on splash or complete screens
+			if (gameState === 'splash' || gameState === 'gameComplete') {
+				return;
+			}		
+            if (gameState !== 'playing') {
+                if (keys['r'] || keys['R']) {
+                    resetGame();
+                }
+                return;
+            }
+            
+            if (player.invulnerable) {
+                player.invulnerableTime--;
+                if (player.invulnerableTime <= 0) {
+                    player.invulnerable = false;
+                }
+            }
+            
+            // Handle slowdown system with star consumption (separate from movement)
+            const slowDownPressed = keys['ArrowLeft'] || touches.slowMode;
+            
+            if (slowDownPressed && player.canSlowDown && stars >= 1 && !player.slowModeActive) {
+                stars--;
+                player.slowModeActive = true;
+                player.slowModeTimer = player.slowModeMaxTime;
+                player.canSlowDown = false;
+            }
+            
+            if (player.slowModeTimer > 0) {
+                player.slowModeTimer--;
+                
+                // Player can toggle slowdown on/off during the 10-second period
+				if (slowDownPressed) {
+					player.slowMode = true;
+				} else {
+					player.slowMode = false;
+				}
+                
+                // When timer runs out, reset everything
+                if (player.slowModeTimer <= 0) {
+                    player.slowMode = false;
+                    player.slowModeActive = false;
+                    player.canSlowDown = true;
+                }
+            }
+            
+            const playerSpeed = player.baseSpeed;
+
+            // Enhanced barrel roll system with star-based logic
+            if (!player.superPowerActive && !player.barrelRolling) {
+                // Right Arrow for superpowers or barrel roll
+                const rightArrowPressed = keys['ArrowRight'] || touches.barrelRoll;
+                // Z key for directional barrel roll (original functionality)
+                const zKeyPressed = keys['z'] || keys['Z'];
+                
+				if (rightArrowPressed && !player.superPowerActive && !player.barrelRolling) {
+					// Right arrow now only does barrel roll
+					player.barrelRolling = true;
+					player.barrelRollTime = 30;
+					player.barrelRollStartY = player.y;
+					playSound('barrelRoll'); // Add this line
+					player.barrelRollDirection = 0;
+					player.barrelRollTargetY = player.y;
+					touches.barrelRoll = false;
+				}
+                if (rightArrowPressed) {
+                    if (stars >= 20) {
+                        // 20+ stars: Bomb superpower
+                        activate20StarSuperpower();
+                        touches.barrelRoll = false;
+                    } else if (stars >= 15) {
+                        // 15+ stars: Red laser beam superpower (normally 15)
+                        activate15StarSuperpower();
+                        touches.barrelRoll = false;
+                    } else if (stars >= 10) {
+                        // 10+ stars: 8-way fire superpower
+                        activate10StarSuperpower();
+                        touches.barrelRoll = false;
+                    } else {
+                        // 0-9 stars: Regular barrel roll with bullet immunity (neutral)
+                        player.barrelRolling = true;
+                        player.barrelRollTime = 30;
+                        player.barrelRollStartY = player.y;
+						playSound('barrelRoll'); // Add this line
+                        player.barrelRollDirection = 0;
+                        player.barrelRollTargetY = player.y;
+                        touches.barrelRoll = false;
+                    }
+                } else if (zKeyPressed && !player.invulnerable) {
+                    // Z key: Directional barrel roll (original functionality)
+                    player.barrelRolling = true;
+                    player.barrelRollTime = 30;
+                    player.barrelRollStartY = player.y;
+					playSound('barrelRoll'); // Add this line
+                    
+                    const rollDistance = player.baseSpeed * 2 * 30;
+                    if (keys['ArrowUp']) {
+                        player.barrelRollDirection = -1;
+                        player.barrelRollTargetY = Math.max(10, player.y - rollDistance);
+                    } else if (keys['ArrowDown']) {
+                        player.barrelRollDirection = 1;
+                        player.barrelRollTargetY = Math.min(canvas.height - player.height - 10, player.y + rollDistance);
+                    } else {
+                        player.barrelRollDirection = 0;
+                        player.barrelRollTargetY = player.y;
+                    }
+                }
+            }
+            
+            // Handle superpower effects
+            if (player.superPowerActive) {
+                player.superPowerTime--;
+                
+                if (player.superPowerType === '10star') {
+                    if (player.superPowerTime % 3 === 0) {
+                        superPowerShoot();
+                    }
+                } else if (player.superPowerType === '15star') {
+                    player.laserBeamTime++;
+                    
+                    // Phase 1: Stationary for 5 seconds (300 frames)
+                    if (player.laserBeamTime <= 300) {
+                        player.laserBeamPhase = 'stationary';
+                        // Lasers stay at 90° up and down
+                    } else {
+                        // Phase 2: Rotating for 2 seconds (120 frames)
+                        player.laserBeamPhase = 'rotating';
+                        const rotateProgress = (player.laserBeamTime - 300) / 120;
+                        const rotateAmount = rotateProgress * 90; // 90 degrees total rotation
+                        
+                        // Upper laser rotates from -90° to 0° (clockwise)
+                        player.laserBeamUpAngle = -90 + rotateAmount;
+                        // Lower laser rotates from 90° to 0° (counter-clockwise)
+                        player.laserBeamDownAngle = 90 - rotateAmount;
+                        
+                        // Clamp to final position
+                        if (player.laserBeamUpAngle >= 0) player.laserBeamUpAngle = 0;
+                        if (player.laserBeamDownAngle <= 0) player.laserBeamDownAngle = 0;
+                    }
+                } else if (player.superPowerType === '20star') {
+                    if (player.superPowerTime > 30) {
+                        player.bombRadius = Math.min(player.bombMaxRadius, 
+                            player.bombMaxRadius * (60 - player.superPowerTime) / 30);
+                    }
+                }
+                
+                if (player.superPowerTime <= 0) {
+                    player.superPowerActive = false;
+                    player.superPowerType = '';
+                    player.bombRadius = 0;
+                    player.laserBeamActive = false;
+                    player.laserBeamTime = 0;
+                }
+            }
+            
+            // Handle barrel roll movement
+            if (player.barrelRolling) {
+                player.barrelRollTime--;
+                const progress = 1 - (player.barrelRollTime / 30);
+                const distance = player.barrelRollTargetY - player.barrelRollStartY;
+                player.y = player.barrelRollStartY + (distance * progress);
+                
+                if (player.barrelRollTime <= 0) {
+                    player.barrelRolling = false;
+                    player.y = player.barrelRollTargetY;
+                }
+            } else {
+                // Normal movement
+                if (keys['ArrowUp'] && player.y > 10) {
+                    player.y -= playerSpeed;
+                }
+                if (keys['ArrowDown'] && player.y < canvas.height - player.height - 10) {
+                    player.y += playerSpeed;
+                }
+            }
+            
+            // Player shooting
+            // Update this line:
+			const shouldShoot = (keys[' '] || touches.firing) && !player.invulnerable && !player.barrelRolling && player.canShoot;
+            if (shouldShoot) {
+                playerShoot();
+            }
+            
+            // Update bullets
+            player.bullets = player.bullets.filter(bullet => {
+                bullet.x += bullet.speed * Math.cos(bullet.angle);
+                bullet.y += bullet.speed * Math.sin(bullet.angle);
+                if (bullet.type === 'electric') {
+                    bullet.electricOffset += 0.5;
+                }
+                return bullet.x < canvas.width + 50 && bullet.y > -50 && bullet.y < canvas.height + 50;
+            });
+            
+            // Update enemy bullets
+            const enemyBulletScrollSpeed = player.slowMode ? GAME_SPEED * 0.25 : GAME_SPEED;
+            enemyBullets = enemyBullets.filter(bullet => {
+                bullet.x -= bullet.speed + enemyBulletScrollSpeed;
+                if (bullet.angle) {
+                    bullet.y += bullet.angle;
+                }
+                return bullet.x > -50 && bullet.y > -50 && bullet.y < canvas.height + 50;
+            });
+            
+            // Spawn enemies or boss
+            if (!player.invulnerable) {
+                spawnEnemy();
+            }
+            
+            // Update boss
+            if (boss && bossActive) {
+                updateBoss();
+            }
+            
+            // Update enemies
+            enemies.forEach(enemy => {
+                const enemyScrollSpeed = player.slowMode ? GAME_SPEED * 0.25 : GAME_SPEED;
+                
+                if (enemy.type === 'zigzag') {
+                    enemy.x -= enemy.speed + enemyScrollSpeed;
+                    enemy.y += Math.sin(enemy.x * 0.02 + enemy.waveOffset) * 2;
+                } else if (enemy.type === 'stationary') {
+                    const dx = Math.abs(player.x - enemy.x);
+                    
+                    if (dx < player.width && !enemy.orbiting) {
+                        enemy.orbiting = true;
+                        enemy.orbitCenterX = enemy.x;
+                        enemy.orbitCenterY = enemy.y;
+                    }
+                    
+                    if (enemy.orbiting) {
+                        enemy.orbitAngle += 0.05;
+                        enemy.x = enemy.orbitCenterX + Math.cos(enemy.orbitAngle) * 30;
+                        enemy.y = enemy.orbitCenterY + Math.sin(enemy.orbitAngle) * 30;
+                        enemy.orbitCenterX -= enemy.speed + enemyScrollSpeed;
+                    } else {
+                        enemy.x -= enemy.speed + enemyScrollSpeed;
+                    }
+                    
+                    enemy.shootTimer--;
+                    if (enemy.shootTimer <= 0) {
+                        enemyBullets.push({
+                            x: enemy.x,
+                            y: enemy.y + enemy.height/2,
+                            width: 8,
+                            height: 3,
+                            speed: 3,
+                            angle: -2
+                        });
+						playSound('enemyShoot'); // Add this line
+                        enemyBullets.push({
+                            x: enemy.x,
+                            y: enemy.y + enemy.height/2,
+                            width: 8,
+                            height: 3,
+                            speed: 3,
+                            angle: 2
+                        });
+						playSound('enemyShoot'); // Add this line
+                        enemy.shootTimer = 90;
+                    }
+                } else if (enemy.type === 'ufo') {
+                    enemy.x -= enemy.speed + enemyScrollSpeed;
+                    
+                    // UFO behavior state machine
+                    enemy.ufoStateTimer++;
+                    
+                    switch (enemy.ufoState) {
+                        case 'normal':
+                            // Check if should start rapid fire or super move
+                            if (!enemy.ufoSuperMoveUsed && Math.random() < 0.002) {
+                                enemy.ufoState = 'super_move';
+                                enemy.ufoStateTimer = 0;
+                                enemy.ufoLoopPhase = 0;
+                            } else if (enemy.ufoStateTimer >= 120) { // Start rapid fire every 2 seconds
+                                enemy.ufoState = 'rapid_fire';
+                                enemy.ufoStateTimer = 0;
+                                enemy.ufoRapidFireCount = 0;
+                            }
+                            break;
+                            
+                        case 'rapid_fire':
+                            // Fire up and down rapidly 3 times
+                            if (enemy.ufoStateTimer % 10 === 0 && enemy.ufoRapidFireCount < 3) {
+                                enemyBullets.push({
+                                    x: enemy.x,
+                                    y: enemy.y + enemy.height/2,
+                                    width: 8,
+                                    height: 3,
+                                    speed: 4,
+                                    angle: -90 // up
+                                });
+								playSound('enemyShoot'); // Add this line
+                                enemyBullets.push({
+                                    x: enemy.x,
+                                    y: enemy.y + enemy.height/2,
+                                    width: 8,
+                                    height: 3,
+                                    speed: 4,
+                                    angle: 90 // down
+                                });
+								playSound('enemyShoot'); // Add this line
+                                enemy.ufoRapidFireCount++;
+                            }
+                            
+                            if (enemy.ufoRapidFireCount >= 3) {
+                                enemy.ufoState = 'pause';
+                                enemy.ufoStateTimer = 0;
+                            }
+                            break;
+                            
+                        case 'pause':
+                            // Pause for a few seconds
+                            if (enemy.ufoStateTimer >= 180) { // 3 seconds
+                                enemy.ufoState = 'normal';
+                                enemy.ufoStateTimer = 0;
+                            }
+                            break;
+                            
+                        case 'super_move':
+                            // UFO loop movement with diagonal firing
+                            const loopProgress = enemy.ufoStateTimer / 120; // 2 second loop
+                            const loopAngle = loopProgress * Math.PI * 2;
+                            const loopRadius = 40;
+                            
+                            enemy.y = enemy.ufoOriginalY + Math.sin(loopAngle) * loopRadius;
+                            enemy.x += Math.cos(loopAngle) * 2; // Forward/backward movement
+                            
+                            // Fire diagonally during loop
+                            if (enemy.ufoStateTimer % 15 === 0) {
+                                const angles = [-45, -135, 45, 135]; // Four diagonal directions
+                                angles.forEach(angle => {
+                                    enemyBullets.push({
+                                        x: enemy.x + enemy.width/2,
+                                        y: enemy.y + enemy.height/2,
+                                        width: 6,
+                                        height: 6,
+                                        speed: 3,
+                                        angle: angle
+                                    });
+									playSound('enemyShoot'); // Add this line
+                                });
+                            }
+                            
+                            if (enemy.ufoStateTimer >= 120) {
+                                enemy.ufoState = 'normal';
+                                enemy.ufoStateTimer = 0;
+                                enemy.ufoSuperMoveUsed = true;
+                            }
+                            break;
+                    }
+                } else if (enemy.type === 'shield') {
+					enemy.x -= enemy.speed + enemyScrollSpeed;
+					
+					// Shield activation logic - detects incoming bullets
+					if (!enemy.shieldTriggered && !enemy.shieldActive) {
+						// Check for bullets in front of enemy
+						let bulletsIncoming = false;
+						player.bullets.forEach(bullet => {
+							const bulletDx = bullet.x - enemy.x;
+							const bulletDy = Math.abs(bullet.y - (enemy.y + enemy.height/2));
+							if (bulletDx > -50 && bulletDx < 200 && bulletDy < 50) {
+								bulletsIncoming = true;
+							}
+						});
+						
+						if (bulletsIncoming) {
+							enemy.shieldActive = true;
+							enemy.shieldTimer = enemy.shieldMaxTime;
+							enemy.shieldTriggered = true;
+						}
+					}
+					
+					// Update shield
+					if (enemy.shieldActive) {
+						enemy.shieldTimer--;
+						if (enemy.shieldTimer <= 0) {
+							enemy.shieldActive = false;
+						}
+					}
+					
+				} else if (enemy.type === 'tractor') {
+					enemy.x -= enemy.speed + enemyScrollSpeed;
+					
+					// Tractor beam activation when directly above player
+					const isAbovePlayer = Math.abs(enemy.x - player.x) < 40 && enemy.y < player.y;
+					
+					if (isAbovePlayer && !player.barrelRolling) {
+						enemy.tractorActive = true;
+						if (player.y > 10) {
+							player.y -= enemy.tractorPullSpeed;
+						}
+						player.canShoot = false;
+					} else {
+						enemy.tractorActive = false;
+						player.canShoot = true;
+					}
+					
+					if (player.barrelRolling) {
+						enemy.tractorActive = false;
+						player.canShoot = true;
+					}
+					
+				} else if (enemy.type === 'gravity') {
+					enemy.x -= enemy.speed + enemyScrollSpeed;
+					
+							// Calculate distance to player
+							const dx = (enemy.x + enemy.width/2) - (player.x + player.width/2);
+							const dy = (enemy.y + enemy.height/2) - (player.y + player.height/2);
+							const distance = Math.sqrt(dx * dx + dy * dy);
+							
+							if (distance < enemy.gravityRange && !player.barrelRolling) {
+								enemy.gravityActive = true;
+								
+								// Calculate pull direction (8-directional)
+								const angle = Math.atan2(dy, dx);
+								const discreteAngle = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+								
+								const pullX = Math.cos(discreteAngle) * enemy.gravityPullSpeed;
+								const pullY = Math.sin(discreteAngle) * enemy.gravityPullSpeed;
+								
+								// Apply gravity pull (boundary checking)
+								if (player.x + pullX > 10 && player.x + pullX < canvas.width - player.width - 10) {
+									player.x += pullX;
+								}
+								if (player.y + pullY > 10 && player.y + pullY < canvas.height - player.height - 10) {
+									player.y += pullY;
+								}
+							} else {
+								enemy.gravityActive = false;
+							}
+					
+				} else {
+					enemy.x -= enemy.speed + enemyScrollSpeed;
+				}
+                
+                if (enemy.type === 'tank') {
+                    enemy.shootTimer--;
+                    if (enemy.shootTimer <= 0) {
+                        enemyBullets.push({
+                            x: enemy.x,
+                            y: enemy.y + enemy.height/2,
+                            width: 8,
+                            height: 3,
+                            speed: 3,
+                            angle: 0
+                        });
+						playSound('enemyShoot'); // Add this line
+                        enemy.shootTimer = 120;
+                    }
+                }
+            });
+            
+            // Remove off-screen enemies
+            enemies = enemies.filter(enemy => enemy.x > -50);
+            
+            // Scroll level with improved wall management
+            if (!player.invulnerable) {
+                const scrollSpeed = player.slowMode ? GAME_SPEED * 0.25 : GAME_SPEED;
+                levelProgress += scrollSpeed;
+                
+                bgLayers.forEach(layer => {
+                    layer.offset += scrollSpeed * layer.speed;
+                });
+                
+                // Enhanced wall scrolling with boundary checking
+                walls.forEach(wall => {
+                    wall.x -= scrollSpeed;
+                    // Prevent walls from drifting too far from their intended positions
+                    if (wall.originalX && Math.abs(wall.x - (wall.originalX - levelProgress)) > 5) {
+                        wall.x = wall.originalX - levelProgress;
+                    }
+                });
+                
+                // Remove walls that are completely off-screen to prevent memory issues
+                walls = walls.filter(wall => wall.x > -200);
+                
+                collectibles.forEach(star => {
+                    star.x -= scrollSpeed;
+                });
+                
+            }
+            
+            // Enhanced collision detection with barrel roll immunity
+            if (!player.invulnerable) {
+                // Enemy collisions - barrel roll provides immunity for 0-9 stars
+                if (!player.barrelRolling || stars >= 10) {
+                    enemies.forEach(enemy => {
+                        if (checkCollision(player, enemy)) {
+                            playerDeath();
+                        }
+                    });
+                    
+                    // Boss collision
+                    if (boss && bossActive && checkCollision(player, boss)) {
+                        playerDeath();
+                    }
+                }
+                
+                // Bullet collisions - barrel roll provides immunity for 0-9 stars
+                if (!player.barrelRolling || stars >= 10) {
+                    enemyBullets.forEach(bullet => {
+                        if (checkCollision(player, bullet)) {
+                            playerDeath();
+                        }
+                    });
+                }
+                
+                // Wall collisions - NEVER protected, even during barrel roll
+                walls.forEach(wall => {
+                    if (checkCollision(player, wall)) {
+                        playerDeath();
+                    }
+                });
+            }
+            
+            // Laser beam collision detection (15-star superpower)
+            if (player.laserBeamActive) {
+                const laserOriginX = player.x + player.width/2;
+                const laserOriginY = player.y + player.height/2;
+                const laserLength = Math.max(canvas.width, canvas.height);
+                
+                // Check collision with enemies
+                enemies = enemies.filter(enemy => {
+                    const enemyCenterX = enemy.x + enemy.width/2;
+                    const enemyCenterY = enemy.y + enemy.height/2;
+                    
+                    // Check collision with upper laser beam
+                    const upAngleRad = player.laserBeamUpAngle * Math.PI / 180;
+                    const upEndX = laserOriginX + Math.cos(upAngleRad) * laserLength;
+                    const upEndY = laserOriginY + Math.sin(upAngleRad) * laserLength;
+                    
+                    // Check collision with lower laser beam
+                    const downAngleRad = player.laserBeamDownAngle * Math.PI / 180;
+                    const downEndX = laserOriginX + Math.cos(downAngleRad) * laserLength;
+                    const downEndY = laserOriginY + Math.sin(downAngleRad) * laserLength;
+                    
+                    // Simple line-circle collision detection for both beams
+                    const hitByUpperBeam = distanceToLineSegment(enemyCenterX, enemyCenterY, laserOriginX, laserOriginY, upEndX, upEndY) < 15;
+                    const hitByLowerBeam = distanceToLineSegment(enemyCenterX, enemyCenterY, laserOriginX, laserOriginY, downEndX, downEndY) < 15;
+                    
+                    if (hitByUpperBeam || hitByLowerBeam) {
+                        createExplosion(enemy.x + enemy.width/2, enemy.y + enemy.height/2);
+                        score++;
+                        return false; // Remove enemy
+                    }
+                    return true; // Keep enemy
+                });
+                
+                // Check collision with boss
+                if (boss && bossActive) {
+                    const bossCenterX = boss.x + boss.width/2;
+                    const bossCenterY = boss.y + boss.height/2;
+                    
+                    const upAngleRad = player.laserBeamUpAngle * Math.PI / 180;
+                    const upEndX = laserOriginX + Math.cos(upAngleRad) * laserLength;
+                    const upEndY = laserOriginY + Math.sin(upAngleRad) * laserLength;
+                    
+                    const downAngleRad = player.laserBeamDownAngle * Math.PI / 180;
+                    const downEndX = laserOriginX + Math.cos(downAngleRad) * laserLength;
+                    const downEndY = laserOriginY + Math.sin(downAngleRad) * laserLength;
+                    
+                    const hitByUpperBeam = distanceToLineSegment(bossCenterX, bossCenterY, laserOriginX, laserOriginY, upEndX, upEndY) < 30;
+                    const hitByLowerBeam = distanceToLineSegment(bossCenterX, bossCenterY, laserOriginX, laserOriginY, downEndX, downEndY) < 30;
+                    
+                    if (hitByUpperBeam || hitByLowerBeam) {
+                        boss.health -= 3; // Damage per frame
+                        if (boss.health <= 0) {
+                            destroyBoss();
+                        }
+                    }
+                }
+                
+                // Clear enemy bullets that intersect with laser beams
+                enemyBullets = enemyBullets.filter(bullet => {
+                    const bulletCenterX = bullet.x + bullet.width/2;
+                    const bulletCenterY = bullet.y + bullet.height/2;
+                    
+                    const upAngleRad = player.laserBeamUpAngle * Math.PI / 180;
+                    const upEndX = laserOriginX + Math.cos(upAngleRad) * laserLength;
+                    const upEndY = laserOriginY + Math.sin(upAngleRad) * laserLength;
+                    
+                    const downAngleRad = player.laserBeamDownAngle * Math.PI / 180;
+                    const downEndX = laserOriginX + Math.cos(downAngleRad) * laserLength;
+                    const downEndY = laserOriginY + Math.sin(downAngleRad) * laserLength;
+                    
+                    const hitByUpperBeam = distanceToLineSegment(bulletCenterX, bulletCenterY, laserOriginX, laserOriginY, upEndX, upEndY) < 8;
+                    const hitByLowerBeam = distanceToLineSegment(bulletCenterX, bulletCenterY, laserOriginX, laserOriginY, downEndX, downEndY) < 8;
+                    
+                    if (hitByUpperBeam || hitByLowerBeam) {
+                        createExplosion(bullet.x, bullet.y, '#ff0000');
+                        return false; // Remove bullet
+                    }
+                    return true; // Keep bullet
+                });
+            }
+            
+            // Bullets vs walls
+            player.bullets = player.bullets.filter(bullet => {
+                let bulletAlive = true;
+                walls.forEach(wall => {
+                    if (checkCollision(bullet, wall)) {
+                        createExplosion(bullet.x, bullet.y, '#ff6b35');
+                        bulletAlive = false;
+                    }
+                });
+                return bulletAlive;
+            });
+            
+
+			// REPLACE THE BULLET VS ENEMY COLLISION SECTION (around line 1960) WITH THIS FIXED VERSION:
+
+			// Bullets vs enemies and boss
+			let bulletsToRemove = [];
+			let enemiesToRemove = [];
+
+			player.bullets.forEach((bullet, bi) => {
+				let bulletHit = false; // Track if bullet was processed
+				
+				enemies.forEach((enemy, ei) => {
+					if (bulletHit) return; // Skip if bullet already hit something
+					
+					// Shield collision detection
+					if (enemy.type === 'shield' && enemy.shieldActive) {
+						// Check if bullet is hitting from front (shield blocks frontal attacks)
+						const bulletAngle = bullet.angle || 0;
+						const isFrontalAttack = Math.abs(bulletAngle) < Math.PI/6; // Within 30 degrees of straight
+						
+						if (isFrontalAttack && checkCollision(bullet, enemy)) {
+							// Bullet blocked by shield
+							createExplosion(bullet.x, bullet.y, '#00b4ff');
+							bulletsToRemove.push(bi);
+							bulletHit = true;
+							return; // Return from THIS forEach loop iteration only
+						}
+					}
+					
+					// Normal collision detection
+					if (checkCollision(bullet, enemy)) {
+						enemy.health -= getBulletDamage();
+						bulletsToRemove.push(bi);
+						bulletHit = true;
+						
+						if (enemy.health <= 0) {
+							createExplosion(enemy.x + enemy.width/2, enemy.y + enemy.height/2);
+							playSound('enemyExplode'); // Add sound effect
+							enemiesToRemove.push(ei);
+							score++;
+						}
+					}
+				});
+				
+				// Bullets vs boss (only if bullet hasn't hit an enemy)
+				if (!bulletHit && boss && bossActive && checkCollision(bullet, boss)) {
+					boss.health -= getBulletDamage();
+					bulletsToRemove.push(bi);
+					createExplosion(bullet.x, bullet.y, '#ff6b35');
+					
+					if (boss.health <= 0) {
+						destroyBoss();
+					}
+				}
+			});
+
+			// Remove bullets and enemies
+			for (let i = bulletsToRemove.length - 1; i >= 0; i--) {
+				player.bullets.splice(bulletsToRemove[i], 1);
+			}
+			for (let i = enemiesToRemove.length - 1; i >= 0; i--) {
+				enemies.splice(enemiesToRemove[i], 1);
+			}
+
+
+
+            
+            // Collect power-ups
+            collectibles.forEach((item, i) => {
+                if (!item.collected && item.x > -50 && item.x < canvas.width + 50) {
+                    const dx = (player.x + player.width/2) - item.x;
+                    const dy = (player.y + player.height/2) - item.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < item.radius + 15) {
+                        item.collected = true;
+                        
+                        if (item.type === 'star') {
+                            stars++;
+                        } else if (item.type === 'blue') {
+                            if (player.bluePowerLevel < 3) {
+                                player.bluePowerLevel++;
+                            } else {
+                                stars++;
+                            }
+                        } else if (item.type === 'green') {
+                            if (player.greenPowerLevel < 7) { // Increased max level to 7 for x8 spread
+                                player.greenPowerLevel++;
+                            } else {
+                                stars++;
+                            }
+                        } else if (item.type === 'heart') {
+                            if (player.lives < 5) { // Max 5 lives
+                                player.lives++;
+                            }
+                        }
+                        
+                        starAnimations.push({
+                            x: item.x,
+                            y: item.y,
+                            scale: 1,
+                            rotation: 0,
+                            life: 20,
+                            color: item.color || '#ffeb3b'
+                        });
+                        createExplosion(item.x, item.y, item.color || '#ffeb3b');
+                    }
+                }
+            });
+            
+            // Update animations
+            starAnimations = starAnimations.filter(anim => {
+                anim.scale += 0.1;
+                anim.rotation += 0.3;
+                anim.life--;
+                anim.y -= 2;
+                return anim.life > 0;
+            });
+            
+            particles = particles.filter(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                p.vx *= 0.98;
+                p.vy *= 0.98;
+                return p.life > 0;
+            });
+            
+            // Check win condition
+            if (levelProgress >= LEVEL_LENGTH && (!boss || !bossActive)) {
+                gameState = 'win';
+            }
+            
+            // Update navigation bar
+            updateNavBar();
+        }
+        
+        function checkCollision(a, b) {
+            return a.x < b.x + b.width &&
+                   a.x + a.width > b.x &&
+                   a.y < b.y + b.height &&
+                   a.y + a.height > b.y;
+        }
+        
+        // Helper function for laser beam collision detection
+        function distanceToLineSegment(px, py, x1, y1, x2, y2) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const length = Math.sqrt(dx * dx + dy * dy);
+            
+            if (length === 0) return Math.sqrt((px - x1) * (px - x1) + (py - y1) * (py - y1));
+            
+            const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (length * length)));
+            const projX = x1 + t * dx;
+            const projY = y1 + t * dy;
+            
+            return Math.sqrt((px - projX) * (px - projX) + (py - projY) * (py - projY));
+        }
+        
+			function playerDeath() {
+				createExplosion(player.x + player.width/2, player.y + player.height/2, '#ff0000');
+				playSound('playerExplode'); // Add sound effect
+				player.lives--;
+			// Add to playerDeath function (after player.lives--)
+			gameStats.totalDeaths++;
+			GameDB.save(gameStats);			
+            
+            if (player.bluePowerLevel > 0) {
+                player.bluePowerLevel--;
+            }
+            if (player.greenPowerLevel > 0) {
+                player.greenPowerLevel--;
+            }
+            
+            if (player.lives <= 0) {
+                gameState = 'gameover';
+            } else {
+                respawnPlayer();
+            }
+        }
+        
+        function respawnPlayer() {
+            const safePos = findSafeSpawnPosition();
+            player.x = safePos.x;
+            player.y = safePos.y;
+            player.invulnerable = true;
+            player.invulnerableTime = 240;
+            player.barrelRolling = false;
+            player.barrelRollTime = 0;
+            player.slowMode = false;
+            player.slowModeTimer = 0;
+            player.slowModeActive = false;
+            player.canSlowDown = true;
+            player.superPowerActive = false;
+            player.superPowerType = '';
+            player.superPowerTime = 0;
+            player.bombRadius = 0;
+            player.laserBeamActive = false;
+            player.laserBeamTime = 0;
+            
+            // NO checkpoint reset - player stays at current progress
+            // Just clear nearby threats for safety
+            enemies = enemies.filter(enemy => {
+                const dx = Math.abs(enemy.x - player.x);
+                const dy = Math.abs(enemy.y - player.y);
+                return dx > 100 || dy > 80;
+            });
+            
+            enemyBullets = enemyBullets.filter(bullet => {
+                const dx = Math.abs(bullet.x - player.x);
+                const dy = Math.abs(bullet.y - player.y);
+                return dx > 80 || dy > 60;
+            });
+            
+            player.bullets = [];
+        }
+        
+
+        // Update navigation bar
+        function updateNavBar() {
+            if (!hudVisible) return;
+			         
+            document.getElementById('scoreValue').textContent = score;
+            document.getElementById('livesValue').textContent = '❤️'.repeat(player.lives);
+            document.getElementById('starsValue').textContent = stars;
+            
+            const progress = Math.floor((levelProgress / LEVEL_LENGTH) * 100);
+            document.getElementById('progressValue').textContent = progress + '%';
+            
+            // Power-ups display
+            let powerUpText = '';
+            if (player.bluePowerLevel > 0) {
+                const blueType = player.bluePowerLevel === 1 ? 'RAPID' : 
+                               player.bluePowerLevel === 2 ? 'LASER' : 'ELECTRIC';
+                powerUpText += `<span class="blue-power">◆ ${blueType}</span><br>`;
+            }
+            if (player.greenPowerLevel > 0) {
+                const spreadCount = player.greenPowerLevel <= 2 ? '3' : 
+                                  player.greenPowerLevel === 3 ? '4' :
+                                  player.greenPowerLevel === 4 ? '5' :
+                                  player.greenPowerLevel === 5 ? '6' :
+                                  player.greenPowerLevel === 6 ? '7' : '8';
+                powerUpText += `<span class="green-power">● x${spreadCount} SPREAD</span>`;
+            }
+            document.getElementById('powerUps').innerHTML = powerUpText;
+            
+			
+            // Status effects
+            let statusText = '';
+            if (player.slowMode) {
+                const isLastSecond = player.slowModeTimer > 0 && player.slowModeTimer <= 60;
+                const shouldBlink = isLastSecond && Math.floor(Date.now() / 200) % 2 === 0;
+                statusText += shouldBlink ? 
+                    '<span class="status-effect" style="opacity: 0.3;">⚡ SLOW MODE</span>' :
+                    '<span class="status-effect">⚡ SLOW MODE</span>';
+            }
+            if (player.barrelRolling) {
+                statusText += '<span class="status-effect">🌀 BARREL ROLL</span>';
+                if (stars < 10) {
+                    statusText += '<br><span style="color: #00ff88; font-size: 10px;">BULLET IMMUNITY</span>';
+                }
+            }
+            if (player.superPowerActive) {
+                if (player.superPowerType === '10star') {
+                    statusText += '<span class="status-effect">💥 8-WAY FIRE</span>';
+                } else if (player.superPowerType === '15star') {
+                    statusText += '<span class="status-effect">🔴 LASER BEAMS</span>';
+                } else if (player.superPowerType === '20star') {
+                    statusText += '<span class="status-effect">💣 BOMB ACTIVE</span>';
+                }
+            }
+            document.getElementById('statusEffects').innerHTML = statusText;
+            
+            // Superpower info
+            let superPowerText = '';
+            if (stars >= 20) {
+                superPowerText = '<span style="color: #ff0000;">→: 💣 BOMB (20⭐)</span>';
+            } else if (stars >= 15) {
+                superPowerText = '<span style="color: #ff0000;">→: 🔴 LASER (15⭐)</span>';
+            } else if (stars >= 10) {
+                superPowerText = '<span style="color: #ffeb3b;">→: 💥 8-WAY (10⭐)</span>';
+            } else {
+                superPowerText = '<span style="color: #00ff88;">→: 🌀 IMMUNITY</span>';
+            }
+            document.getElementById('superPowerInfo').innerHTML = superPowerText;
+        }
+		
+			// Add music status indicator
+			if (!currentMusic || currentMusic.paused) {
+				document.getElementById('superPowerInfo').innerHTML += '<br><span style="color: #888; font-size: 10px;">Press any key for music</span>';
+			}					
+        
+
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw parallax backgrounds
+            bgLayers.forEach((layer, index) => {
+                ctx.fillStyle = layer.color;
+                const mountainHeight = 100 + index * 30;
+                for (let i = 0; i < canvas.width + 200; i += 150) {
+                    const x = (i - layer.offset) % (canvas.width + 300) - 150;
+                    ctx.beginPath();
+                    ctx.moveTo(x, canvas.height);
+                    ctx.lineTo(x + 75, canvas.height - mountainHeight);
+                    ctx.lineTo(x + 150, canvas.height);
+                    ctx.fill();
+                }
+            });
+            
+			// Draw walls
+			walls.forEach(wall => {
+				if (wall.x > -100 && wall.x < canvas.width + 100) {
+					if (wallImage && wallImage.complete) {
+						// Draw wall sprite tiled to fill the wall area
+						const tileWidth = 60;  // Adjust based on your wall.png size
+						const tileHeight = 60; // Adjust based on your wall.png size
+						
+						for (let y = wall.y; y < wall.y + wall.height; y += tileHeight) {
+							for (let x = wall.x; x < wall.x + wall.width; x += tileWidth) {
+								const drawWidth = Math.min(tileWidth, wall.x + wall.width - x);
+								const drawHeight = Math.min(tileHeight, wall.y + wall.height - y);
+								ctx.drawImage(wallImage, x, y, drawWidth, drawHeight);
+							}
+						}
+					} else {
+						// Fallback to solid color
+						ctx.fillStyle = '#666';
+						ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
+					}
+				}
+			});
+            
+            // Draw collectibles
+            collectibles.forEach(item => {
+                if (!item.collected && item.x > -50 && item.x < canvas.width + 50) {
+                    ctx.save();
+                    ctx.translate(item.x, item.y);
+                    ctx.rotate(Date.now() * 0.002);
+                    
+                    if (item.type === 'star') {
+                        ctx.fillStyle = '#ffeb3b';
+                        drawStar(0, 0, 12);
+                    } else if (item.type === 'blue') {
+                        ctx.fillStyle = '#00b4ff';
+                        ctx.beginPath();
+                        ctx.moveTo(0, -12);
+                        ctx.lineTo(12, 0);
+                        ctx.lineTo(0, 12);
+                        ctx.lineTo(-12, 0);
+                        ctx.closePath();
+                        ctx.fill();
+                    } else if (item.type === 'green') {
+                        ctx.fillStyle = '#00ff88';
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (item.type === 'heart') {
+                        ctx.fillStyle = '#ff69b4';
+                        drawHeart(0, 0, 10);
+                    }
+                    
+                    ctx.restore();
+                }
+            });
+            
+            // Draw animations
+            starAnimations.forEach(anim => {
+                ctx.save();
+                ctx.globalAlpha = anim.life / 20;
+                ctx.translate(anim.x, anim.y);
+                ctx.rotate(anim.rotation);
+                ctx.scale(anim.scale, anim.scale);
+                ctx.fillStyle = anim.color;
+                
+                if (anim.color === '#ffeb3b') {
+                    drawStar(0, 0, 12);
+                                    } else if (anim.color === '#ff69b4') {
+                        drawHeart(0, 0, 10);
+                    } else if (anim.color === '#00b4ff') {
+                    ctx.beginPath();
+                    ctx.moveTo(0, -12);
+                    ctx.lineTo(12, 0);
+                    ctx.lineTo(0, 12);
+                    ctx.lineTo(-12, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+            
+            // Draw player with effects
+			// Draw player with effects
+			if (player.invulnerable && Math.floor(player.invulnerableTime / 10) % 2 === 0) {
+				ctx.globalAlpha = 0.5;
+			}
+
+			// Apply visual effects first
+			ctx.save();
+
+			// Add blue glow effect when in slow mode
+			if (player.slowMode) {
+				ctx.shadowColor = '#00b4ff';
+				ctx.shadowBlur = 15;
+			}
+
+			// Add immunity glow for barrel roll with 0-9 stars
+			if (player.barrelRolling && stars < 10) {
+				ctx.shadowColor = '#00ff88';
+				ctx.shadowBlur = 20;
+			}
+
+			// Draw player (barrel roll transformation is handled inside drawAircraft now)
+			drawAircraft(player.x, player.y, player.width, player.height, '#4a90e2', true);
+
+			// Clean up effects
+			ctx.shadowBlur = 0;
+			ctx.restore();
+			ctx.globalAlpha = 1;			
+
+            
+            // Draw bomb explosion effect for 20-star superpower
+            if (player.superPowerActive && player.superPowerType === '20star' && player.bombRadius > 0) {
+                ctx.save();
+                ctx.globalAlpha = 0.6;
+                const gradient = ctx.createRadialGradient(
+                    player.x + player.width/2, player.y + player.height/2, 0,
+                    player.x + player.width/2, player.y + player.height/2, player.bombRadius
+                );
+                gradient.addColorStop(0, '#ffff00');
+                gradient.addColorStop(0.5, '#ff6600');
+                gradient.addColorStop(1, '#ff0000');
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(player.x + player.width/2, player.y + player.height/2, player.bombRadius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            
+            // Draw red laser beams for 15-star superpower
+            if (player.laserBeamActive) {
+                const laserOriginX = player.x + player.width/2;
+                const laserOriginY = player.y + player.height/2;
+                const laserLength = Math.max(canvas.width, canvas.height);
+                
+                ctx.save();
+                ctx.globalAlpha = 0.8;
+                ctx.lineWidth = 8;
+                
+                // Upper laser beam
+                const upAngleRad = player.laserBeamUpAngle * Math.PI / 180;
+                const upEndX = laserOriginX + Math.cos(upAngleRad) * laserLength;
+                const upEndY = laserOriginY + Math.sin(upAngleRad) * laserLength;
+                
+                // Create gradient for wavy effect
+                const gradient1 = ctx.createLinearGradient(laserOriginX, laserOriginY, upEndX, upEndY);
+                gradient1.addColorStop(0, '#ff0000');
+                gradient1.addColorStop(0.5, '#ff6600');
+                gradient1.addColorStop(1, '#ff0000');
+                
+                ctx.strokeStyle = gradient1;
+                ctx.beginPath();
+                ctx.moveTo(laserOriginX, laserOriginY);
+                
+                // Create wavy laser effect
+                const segments = 20;
+                for (let i = 1; i <= segments; i++) {
+                    const t = i / segments;
+                    const x = laserOriginX + (upEndX - laserOriginX) * t;
+                    const y = laserOriginY + (upEndY - laserOriginY) * t;
+                    const waveOffset = Math.sin(Date.now() * 0.01 + t * 10) * 3;
+                    const perpX = -(upEndY - laserOriginY) / laserLength * waveOffset;
+                    const perpY = (upEndX - laserOriginX) / laserLength * waveOffset;
+                    ctx.lineTo(x + perpX, y + perpY);
+                }
+                ctx.stroke();
+                
+                // Lower laser beam
+                const downAngleRad = player.laserBeamDownAngle * Math.PI / 180;
+                const downEndX = laserOriginX + Math.cos(downAngleRad) * laserLength;
+                const downEndY = laserOriginY + Math.sin(downAngleRad) * laserLength;
+                
+                const gradient2 = ctx.createLinearGradient(laserOriginX, laserOriginY, downEndX, downEndY);
+                gradient2.addColorStop(0, '#ff0000');
+                gradient2.addColorStop(0.5, '#ff6600');
+                gradient2.addColorStop(1, '#ff0000');
+                
+                ctx.strokeStyle = gradient2;
+                ctx.beginPath();
+                ctx.moveTo(laserOriginX, laserOriginY);
+                
+                // Create wavy laser effect
+                for (let i = 1; i <= segments; i++) {
+                    const t = i / segments;
+                    const x = laserOriginX + (downEndX - laserOriginX) * t;
+                    const y = laserOriginY + (downEndY - laserOriginY) * t;
+                    const waveOffset = Math.sin(Date.now() * 0.01 + t * 10 + Math.PI) * 3;
+                    const perpX = -(downEndY - laserOriginY) / laserLength * waveOffset;
+                    const perpY = (downEndX - laserOriginX) / laserLength * waveOffset;
+                    ctx.lineTo(x + perpX, y + perpY);
+                }
+                ctx.stroke();
+                
+                ctx.restore();
+            }
+            
+ 
+            
+				 // Draw enemies
+				enemies.forEach(enemy => {
+					if (enemy.type === 'ufo') {
+						// ... existing UFO drawing code ...
+					} else if (enemy.type === 'shield') {
+						// Draw shield enemy (orange color)
+						drawAircraft(enemy.x, enemy.y, enemy.width, enemy.height, '#ff8c00');
+						
+						// Draw shield effect when active
+						if (enemy.shieldActive) {
+							ctx.save();
+							ctx.globalAlpha = 0.7;
+							ctx.fillStyle = '#00b4ff';
+							ctx.fillRect(enemy.x - 15, enemy.y - 5, 20, enemy.height + 10);
+							ctx.restore();
+						}
+						
+					} else if (enemy.type === 'tractor') {
+						// Draw tractor beam enemy (purple color)
+						drawAircraft(enemy.x, enemy.y, enemy.width, enemy.height, '#9932cc');
+						
+						// Draw tractor beam effect when active
+						if (enemy.tractorActive) {
+							ctx.save();
+							ctx.globalAlpha = 0.5;
+							ctx.fillStyle = '#ff00ff';
+							ctx.fillRect(enemy.x, enemy.y + enemy.height, enemy.width, player.y - (enemy.y + enemy.height));
+							ctx.restore();
+						}
+						
+					} else if (enemy.type === 'gravity') {
+						// Draw gravity enemy (dark blue color)
+						drawAircraft(enemy.x, enemy.y, enemy.width, enemy.height, '#191970');
+						
+						// Draw gravity field when active
+						if (enemy.gravityActive) {
+							ctx.save();
+							ctx.globalAlpha = 0.3;
+							ctx.strokeStyle = '#4169e1';
+							ctx.lineWidth = 2;
+							for (let r = 20; r <= enemy.gravityRange; r += 30) {
+								ctx.beginPath();
+								ctx.arc(enemy.x + enemy.width/2, enemy.y + enemy.height/2, r, 0, Math.PI * 2);
+								ctx.stroke();
+							}
+							ctx.restore();
+						}
+						
+					} else {
+						const color = enemy.type === 'basic' ? '#4caf50' : 
+									  enemy.type === 'zigzag' ? '#ffc107' : 
+									  enemy.type === 'stationary' ? '#ff00ff' : '#f44336';
+						drawAircraft(enemy.x, enemy.y, enemy.width, enemy.height, color, false, enemy.type);
+					}
+					
+					// Health bars for enemies with > 1 HP
+					if (enemy.maxHealth > 1) {
+						ctx.fillStyle = '#ff0000';
+						ctx.fillRect(enemy.x, enemy.y - 10, enemy.width, 3);
+						ctx.fillStyle = '#00ff00';
+						ctx.fillRect(enemy.x, enemy.y - 10, enemy.width * (enemy.health / enemy.maxHealth), 3);
+					}
+				});
+							
+							
+
+            
+            // Draw boss
+            if (boss && bossActive) {
+                // Draw helicopter boss
+                ctx.fillStyle = '#8b0000'; // Dark red
+                
+                // Main body
+                ctx.fillRect(boss.x + boss.width*0.2, boss.y + boss.height*0.4, boss.width*0.6, boss.height*0.3);
+                
+                // Cockpit
+                ctx.fillStyle = '#333';
+                ctx.fillRect(boss.x + boss.width*0.3, boss.y + boss.height*0.35, boss.width*0.4, boss.height*0.2);
+                
+                // Rotor blades (spinning)
+                ctx.fillStyle = '#666';
+                const rotorSpeed = Date.now() * 0.02;
+                for (let i = 0; i < 4; i++) {
+                    const angle = (i * Math.PI / 2) + rotorSpeed;
+                    const bladeLength = boss.width * 0.8;
+                    const centerX = boss.x + boss.width/2;
+                    const centerY = boss.y + boss.height*0.2;
+                    
+                    ctx.save();
+                    ctx.translate(centerX, centerY);
+                    ctx.rotate(angle);
+                    ctx.fillRect(-bladeLength/2, -2, bladeLength, 4);
+                    ctx.restore();
+                }
+                
+                // Tail rotor
+                ctx.fillStyle = '#8b0000';
+                ctx.fillRect(boss.x, boss.y + boss.height*0.45, boss.width*0.2, boss.height*0.1);
+                
+                // Boss health bar
+                const healthBarWidth = boss.width;
+                const healthBarHeight = 8;
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(boss.x, boss.y - 20, healthBarWidth, healthBarHeight);
+                ctx.fillStyle = '#00ff00';
+                ctx.fillRect(boss.x, boss.y - 20, healthBarWidth * (boss.health / boss.maxHealth), healthBarHeight);
+                
+				 // Boss health text
+				ctx.fillStyle = '#fff';
+				ctx.font = '16px Courier';
+				ctx.textAlign = 'center';
+				ctx.fillText(`BOSS: ${Math.round((boss.health / boss.maxHealth) * 100)}%`, boss.x + boss.width/2, boss.y - 25);
+				ctx.textAlign = 'left';
+            }
+            
+            // Draw bullets
+            player.bullets.forEach(bullet => {
+                if (bullet.type === 'laser') {
+                    ctx.fillStyle = '#00b4ff';
+                    ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+                } else if (bullet.type === 'electric') {
+                    ctx.strokeStyle = '#00ffff';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(bullet.x, bullet.y);
+                    for (let i = 0; i < bullet.width; i += 4) {
+                        const offset = Math.sin((i + bullet.electricOffset) * 0.5) * 3;
+                        ctx.lineTo(bullet.x + i, bullet.y + offset);
+                    }
+                    ctx.stroke();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = '#ffeb3b';
+                    ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+                }
+            });
+            
+            ctx.fillStyle = '#ff6b35';
+            enemyBullets.forEach(bullet => {
+                ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+            });
+            
+            // Draw particles
+            particles.forEach(p => {
+                ctx.globalAlpha = p.life / 30;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+            });
+            ctx.globalAlpha = 1;
+            
+            // Update HUD strip (only if visible)
+            if (hudVisible) {
+                updateHUDStrip();
+            }
+            
+            // Draw game over or win
+            if (gameState === 'gameover') {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+				if (currentMusic) stopCurrentMusic(); 
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 48px Courier';
+                ctx.textAlign = 'center';
+                ctx.fillText('GAME OVER', canvas.width/2, canvas.height/2 - 20);
+                ctx.font = '24px Courier';
+                ctx.fillText('Press R to Restart', canvas.width/2, canvas.height/2 + 20);
+                ctx.textAlign = 'left';
+            }
+            
+			if (gameState === 'win') {
+				ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+				if (currentMusic) stopCurrentMusic(); 
+				ctx.fillRect(0, 0, canvas.width, canvas.height);
+				ctx.fillStyle = '#ffeb3b';
+				ctx.font = 'bold 48px Courier';
+				ctx.textAlign = 'center';
+				
+				if (currentLevel >= MAX_LEVELS) {
+					ctx.fillText('GAME COMPLETE!', canvas.width/2, canvas.height/2 - 60);
+					ctx.font = '24px Courier';
+					ctx.fillStyle = '#fff';
+					ctx.fillText(`Final Score: ${score}`, canvas.width/2, canvas.height/2 - 20);
+					ctx.fillText(`Total Stars: ${stars}`, canvas.width/2, canvas.height/2 + 10);
+					ctx.fillText('Press R to Play Again', canvas.width/2, canvas.height/2 + 50);
+				} else {
+					ctx.fillText(`LEVEL ${currentLevel} COMPLETE!`, canvas.width/2, canvas.height/2 - 60);
+					ctx.font = '24px Courier';
+					ctx.fillStyle = '#fff';
+					ctx.fillText(`Score: ${score}`, canvas.width/2, canvas.height/2 - 20);
+					ctx.fillText(`Stars: ${stars}`, canvas.width/2, canvas.height/2 + 10);
+					ctx.fillText('Press SPACE for Next Level', canvas.width/2, canvas.height/2 + 40);
+					ctx.fillText('Press S to Save & Menu', canvas.width/2, canvas.height/2 + 70);
+				}
+				ctx.textAlign = 'left';
+			}
+        }
+        
+
+				// FIX #1: REPLACE THE ENTIRE drawAircraft FUNCTION (around line 2900)
+				function drawAircraft(x, y, width, height, color, isPlayer = false, enemyType = null) {
+					try {
+						if (isPlayer && imagesLoaded && playerSpriteImage && playerSpriteImage.complete) {
+							// Player sprite drawing
+							ctx.save();
+							ctx.setTransform(1, 0, 0, 1, 0, 0);
+							
+							if (player.barrelRolling) {
+								ctx.translate(x + width/2, y + height/2);
+								ctx.rotate((player.barrelRollTime / 30) * Math.PI * 2);
+								ctx.translate(-width/2, -height/2);
+								ctx.drawImage(playerSpriteImage, 0, 0, width, height);
+							} else {
+								ctx.drawImage(playerSpriteImage, x, y, width, height);
+							}
+							ctx.restore();
+							
+						} else if (!isPlayer && enemyType && enemyImagesLoaded > 0) {
+							// Enemy sprite drawing
+							let spriteImage = null;
+							
+							switch(enemyType) {
+								case 'basic':
+									spriteImage = basicFighterImage;
+									break;
+								case 'zigzag':
+									spriteImage = zigzagFighterImage;
+									break;
+								case 'stationary':
+									spriteImage = stationaryFighterImage;
+									break;
+								case 'tank':
+									spriteImage = tankFighterImage;
+									break;
+								case 'ufo':
+									spriteImage = ufoFighterImage;
+									break;
+							}
+							
+							if (spriteImage && spriteImage.complete) {
+								ctx.drawImage(spriteImage, x, y, width, height);
+							} else {
+								// Fallback to colored rectangles
+								drawFallbackAircraft(x, y, width, height, color);
+							}
+							
+						} else {
+							// Fallback drawing
+							drawFallbackAircraft(x, y, width, height, color);
+						}
+					} catch (error) {
+						console.error('drawAircraft error:', error);
+						drawFallbackAircraft(x, y, width, height, color || '#4a90e2');
+					}
+				}
+
+				function drawFallbackAircraft(x, y, width, height, color) {
+					ctx.fillStyle = color;
+					// Body
+					ctx.fillRect(x + width*0.2, y + height*0.4, width*0.6, height*0.2);
+					// Wings
+					ctx.fillRect(x, y + height*0.3, width, height*0.1);
+					ctx.fillRect(x, y + height*0.6, width, height*0.1);
+					// Cockpit
+					ctx.fillStyle = '#333';
+					ctx.fillRect(x + width*0.6, y + height*0.42, width*0.15, height*0.16);
+					// Tail
+					ctx.fillStyle = color;
+					ctx.fillRect(x + width*0.1, y + height*0.35, width*0.1, height*0.3);
+				}
+
+
+        
+ // Draw heart
+        function drawHeart(cx, cy, size) {
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(cx, cy + size * 0.3);
+            // Left side of heart
+            ctx.bezierCurveTo(cx - size, cy - topCurveHeight, cx - size, cy + topCurveHeight, cx, cy + size);
+            // Right side of heart  
+            ctx.bezierCurveTo(cx + size, cy + topCurveHeight, cx + size, cy - topCurveHeight, cx, cy + size * 0.3);
+            ctx.fill();
+        }
+        
+        // Draw star
+        function drawStar(cx, cy, size) {
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const angle = (i * 2 * Math.PI / 5) - Math.PI / 2;
+                const x = cx + Math.cos(angle) * size;
+                const y = cy + Math.sin(angle) * size;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+                
+                const innerAngle = angle + Math.PI / 5;
+                const innerX = cx + Math.cos(innerAngle) * (size * 0.5);
+                const innerY = cy + Math.sin(innerAngle) * (size * 0.5);
+                ctx.lineTo(innerX, innerY);
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+		
+        // Update HUD strip (small overlay on canvas)
+        function updateHUDStrip() {
+            if (!hudVisible) return;
+            
+            let hudText = `Score: ${score} | Lives: ${'❤'.repeat(player.lives)} | ⭐${stars}`;
+            
+            // Add barrel roll immunity indicator when active
+            if (player.barrelRolling && stars < 10) {
+                hudText += ' | 🛡️IMMUNE';
+            }
+            
+            hud.textContent = hudText;
+        }
+        
+        // Game loop
+        function gameLoop() {
+            try {
+                update();
+                draw();
+            } catch (error) {
+                console.error('Game error:', error);
+                console.error('Stack:', error.stack);
+            }
+            requestAnimationFrame(gameLoop);
+        }
+		// Start game immediately
+		console.log('Starting Sky Fighter v0.6.2...');
+		initializeSprites();
+
+		// Start with splash screen instead of going directly to game
+		playStartScreenMusic();
+
+		console.log('Splash screen initialized, starting game loop...');
+		gameLoop();
+        
+        // Initialize touch controls after page load
+        window.addEventListener('load', () => {
+            if (isTouchDevice) {
+                const virtualJoystick = document.getElementById('virtualJoystick');
+                const rect = virtualJoystick.getBoundingClientRect();
+                joystickCenter.x = rect.left + rect.width / 2;
+                joystickCenter.y = rect.top + rect.height / 2;
+            }
+        });
+		
+				
+		let musicActivated = false;
+
+		function handleStartButton(e) {
+			e.preventDefault();
+			
+			if (!musicActivated) {
+				// First click: Activate music
+				console.log('🎵 Activating splash music...');
+				playStartScreenMusic();
+				musicActivated = true;
+				
+				// Update button to show next action
+				const startButton = document.getElementById('startButton');
+				startButton.textContent = '♪ PRESS AGAIN TO PLAY ♪';
+				startButton.style.background = 'linear-gradient(45deg, #00ff88, #ffeb3b)';
+				
+			} else {
+				// Second click: Start game
+				console.log('🎮 Starting game...');
+				startGame();
+			}
+		}
+
+		// Apply to both click and touch
+		document.getElementById('startButton').addEventListener('click', handleStartButton);
+		document.getElementById('startButton').addEventListener('touchstart', handleStartButton);
+			
+    </script>
+</body>
+</html>
